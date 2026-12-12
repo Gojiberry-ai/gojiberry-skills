@@ -1,65 +1,49 @@
 # Outbound examples
 
-Fictional. These are drafts, not messages that were sent.
+Illustrative. Do not send this campaign. Do not treat it as a created Gojiberry agent.
 
-## Prompt
+## New draft
 
-"Write a LinkedIn plus email sequence for finance directors at mid-size French manufacturers. We match supplier invoices to purchase orders. Do not send it."
-
-## Expected shape
+Prompt: "Write a three-step sequence for the finance director at Atelier Mohr. They are hiring an accounts-payable clerk. Do not send it."
 
 ```markdown
-# Campaign: Northwind Ledger → finance directors at French manufacturers
+# Campaign: invoice matching → finance directors at multi-site manufacturers
 
 ## Audience
-Included: finance director or head of accounting at a manufacturer in France, about 100–500 employees, with a sign that invoices are still handled by people.
-Excluded: current customers, accounting firms, anyone marked do-not-contact.
+Included: Atelier Mohr, finance director, hiring an AP clerk (careers page, 2026-03-02).
+Excluded: customers, competitors, redListed, blocked, companyBlocked, unsubscribed.
 
 ## Design
 - Goal: conversations
 - Tone: direct
 - Review: on
-- Why this channel mix: LinkedIn to reach the director, email only after a connection, and only if a verified address exists.
+- Channel: LinkedIn connection, then a short message. Email only if a verified address already exists.
 
 ## Steps
-| # | Channel | Wait after previous | What it does | Mode |
-| --- | --- | --- | --- | --- |
-| 1 | LinkedIn invitation note | 1 day | Name the close, ask to connect | same |
-| 2 | LinkedIn message | 2 days | One question about invoice matching | ai, using only the observation on the account |
-| 3 | Email | 3 days | Offer a 15-minute look at their match step, then permission to stop | same |
+| # | Channel | Wait after previous | Job of this step |
+| --- | --- | --- | --- |
+| 1 | LinkedIn invitation note | 1 day | Name the open AP role. Ask to connect. |
+| 2 | LinkedIn message | 2 days | One question: is matching invoices still a weekly job? |
+| 3 | Breakup | 4 days | Close the loop. No new claim. |
 
 ## Copy
-Invitation note: "Hi [FirstName] — we help finance teams match supplier invoices to POs before the close. Worth a connection?"
+1. Atelier Mohr is hiring someone to match supplier invoices. I work on that job for manufacturers with more than one site. Open to compare notes?
+2. Is that matching still landing on your team each week, or did the new hire take it?
+3. I'll assume the timing is off and stop here.
 
-Email subject: "Matching invoices before the close"
-Email body: "Hi [FirstName], I wrote on LinkedIn because manufacturer finance teams still lose days matching invoices to purchase orders. If that is true at [Company], I can show the check we run. If not, I will not follow up."
-
-AI message instructions: use one sourced fact about the company. Do not mention a customer logo. Do not claim a time saved. Ask one question.
-
-## Risks
-No LinkedIn seat id yet. Email step must be skipped for contacts with no verified address. [Company] and [FirstName] must be present or the contact waits.
+## Review
+New draft. The first line is false for a company that is not hiring that role.
 
 ## Status
 draft
-
-## Sources and assumptions
-The pain ("lose days") is the offer's claim, not a measured fact about each account. The first line says "if that is true" for that reason.
 ```
 
-## Weak copy to reject
+## Review an existing campaign
 
-"Hi, I hope this email finds you well. We are a leading AI platform helping companies transform finance. Do you have 15 minutes next Tuesday?"
+Prompt: "Review this before it sends."
 
-It has no observation, a status claim ("leading"), and a calendar ask before a reason.
+Say whether the first line survives a swap of company, whether a seat exists, whether `active` would start sending, and whether review mode is on. "Looks good" from the user approves the words only. Ask a second question before `activate_campaign` or `send_unibox_message`.
 
-## Approval dialogue
+## Connected create
 
-After the user says "I like the email", ask: "Do you want this saved as a paused campaign, or do you also want it activated so it can send?"
-
-Only the second answer, naming the campaign, is permission to set `active` true.
-
-## Reply prompt
-
-"Draft a reply to this interested LinkedIn message. Do not send it."
-
-Write the reply, quote it, and stop. `send_unibox_message` waits for a separate yes.
+Call `list_linkedin_seats` and `list_email_seats` first. `create_full_cycle_agent` with `campaign.active: false`. Then `update_full_cycle_agent` with `campaign.isManual: true`. Do not put `linkedinSeatId: 0` in the payload. If no seat is connected, deliver the draft and say which channel cannot send.

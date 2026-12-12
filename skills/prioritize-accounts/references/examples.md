@@ -1,51 +1,44 @@
-# Prioritization examples
+# Prioritize examples
 
-Fictional rows. They show the judgment, not a real book of business.
+Illustrative. Not a live book of accounts, and not a scheduled job.
 
 ## Prompt
 
-"We can hold ten conversations this week. Northwind Ledger is for manufacturers that still match invoices by hand. Here are six accounts. Who comes first?"
+"Who should I contact today? We can handle 10. What is new since yesterday?"
 
-The user then pastes: two manufacturers with a new finance director, one manufacturer with no news, one software company, one customer, one contact marked unsubscribed.
-
-## Expected cut
+No earlier briefing is in the conversation, so New or seen is `no prior briefing`, not `new`.
 
 ```markdown
-# Priority: Northwind Ledger, next 10 conversations
+# Today: invoice matching, 10 conversations
 
-## Rule
-Causal condition: manufacturer, payables still matched by hand. Freshness: 90 days. Capacity: 10, but only six accounts were provided.
+## Interested replies
+| Account | Person | What they said | Next action |
+| --- | --- | --- | --- |
+| Nord & Fils | Inès Colin | Replied "send a time next week" on 2026-03-11 | Draft a reply with two times. Do not send until approved |
 
-## Excluded
-1 current customer. 1 unsubscribed contact. They are not ranked.
-
-## Now
-| Rank | Account | Person | Fit | Timing | Access | Why now | Next action |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| 1 | Atelier Mohr | finance director, started in March | 2 | 3 | 2 | New owner of the close, manufacturer | Hand to outbound after the user approves the list |
-| 2 | Helio Presses | unknown buyer, AP clerk job posted last month | 2 | 2 | 1 | Hiring for the manual job | Find the finance director before writing |
+## New and worth a conversation
+| Rank | Account | Person | Why now | New or seen | Next action |
+| --- | --- | --- | --- | --- | --- |
+| 1 | Atelier Mohr | Camille Bernard | AP clerk job post, 2026-03-02. Fit verified on the careers page | no prior briefing | Hand the first line to outbound-campaigns |
+| 2 | Example Works | Unknown | Two plants. Finance owner not named | no prior briefing | Find the finance director before writing |
 
 ## Near misses
-| Account | Band | Missing fact |
+| Account | Missing fact | Next action |
 | --- | --- | --- |
-| Nord Fabrics | Nurture | Manufacturer, no dated event |
-| Cloudbridge SAS | Ignore | Software company, causal condition absent |
+| Helio Presses | Churned. Fit for a new logo is 0 | Leave off |
 
-## Do not work
-Anything that is already a customer or has asked not to be contacted, regardless of title.
-
-## Sources and assumptions
-Fit scores use only the labels in the prompt. "Matched by hand" was not re-checked on the company sites. Person names that were not in the prompt stay unknown.
+## Excluded
+1 churned customer. 0 do-not-contact flags in this sample.
 ```
 
-## What not to do
+An interested reply outranks a cold account with a job post. Do not merge those piles.
 
-Do not put Cloudbridge first because the contact is a "Chief Digital Officer". Seniority is not fit.
+## Morning request
 
-Do not enrich all six "so the list is complete". Ask before spending credits, and only for Now rows that are missing a channel the user intends to use.
+Prompt: "Every morning, send me the best accounts."
 
-## Gojiberry prompt
+Give today's table. If the host can schedule, create the schedule with the host's tool and confirm it. If it cannot, say no recurring task was created and leave the prompt to run tomorrow. Reading Gojiberry contacts is free. Approving a lead, revealing, or enriching waits for a named yes.
 
-"Who should I contact today?"
+## Connected book
 
-Expected when connected: read contacts and, if the API is available, `GET /v1/daily-recap`. Quote `score_reasoning` for the top rows. Separate interested replies from new leads. Do not approve or send. Offer the top names and the credit cost only if a channel is missing.
+When Gojiberry is connected, read replies and `review=to_review` before cold names. Quote `score_reasoning` when you use `scoring`. If `scoreFrom` filters out accounts you expected, say the 0–3 filter may not cover a `total_scoring` above 3, and page the unfiltered list. Do not call `approve_contact` for the whole Now list in one silent step.

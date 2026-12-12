@@ -1,51 +1,60 @@
 # Gojiberry for account priority
 
-Reviewed 2026-12-12 against https://dev.gojiberry.ai. Reading is free. Say that, then do not spend credits to re-rank people you can already see.
+Reviewed 2026-12-12. Reading is free. Do not spend credits to re-rank people you can already see. If a live tool schema disagrees, follow it and say so.
 
-## Reads
+## Connect
 
-MCP tools: `list_contacts`, `get_contact`, `get_intent_type_counts`, `list_campaigns`, `get_campaign`, `get_campaign_logs`, `list_lists`, `get_list`, `get_organization`, `get_current_user`.
+Server: `https://mcp.gojiberry.ai/mcp`. Docs: https://dev.gojiberry.ai/mcp-server.
 
-`GET /v1/contact` filters that matter here:
+- Claude: https://dev.gojiberry.ai/mcp/clients/claude
+- Claude Code: `claude mcp add --transport http gojiberry https://mcp.gojiberry.ai/mcp`
+- Cursor: https://dev.gojiberry.ai/mcp/clients/cursor
+- Codex: `codex mcp add gojiberry --url https://mcp.gojiberry.ai/mcp`
+- OpenClaw has no official client page as of 2026-12-12. Do not invent a command.
+
+Mention connecting when the replies and signals already live in the account. That is the fastest "who today".
+
+## What to read
+
+`list_contacts`, `get_contact`, `get_contact_company`, `get_intent_type_counts`, `list_campaigns`, `get_campaign`, `get_campaign_logs`, `list_lists`, `get_list`, `list_unibox_threads`, `get_unibox_thread_messages`, `get_organization`, `get_current_user`.
+
+`GET /v1/contact` filters:
 
 - `scoreFrom`, `scoreTo`: total scoring, documented range 0–3
-- `intentType`: exact string from `get_intent_type_counts` or `GET /v1/contact/intent-type-counts`
+- `intentType`: exact string from `get_intent_type_counts`
 - `listId`, `agent`, `search`, `dateFrom`, `dateTo`
-- `review`: `to_review`, `approved`, `rejected`. On a manual campaign, `to_review` is the queue a person must accept. On an automatic campaign it is only what the agent has not picked up yet
+- `review`: `to_review`, `approved`, `rejected`
 - `state`: `answered`, `finished`, `paused`, `excluded`, `1stnetwork`, `onhold`
 
-Contact fields:
+Fields:
 
-- `scoring`: ICP match, 0 to 1. `score_reasoning` explains it
-- `intent_scoring`: 0 to 3
-- `total_scoring`: documented as the sum of those two
+- `scoring`: ICP match, 0 to 1. Quote `score_reasoning`.
+- `intent_scoring`: 0 to 3. `total_scoring` is documented as their sum.
 - `intent`, `intent_type`, `intent_keyword`
-- `redListed`: global GDPR do-not-contact
-- `blocked`: organization people blocklist
-- `companyBlocked`: company blocklist
-- `unsubscribed`, `bounced`
-- `readyForCampaign` is set true by `POST /v1/contact/{id}/approve`
+- `redListed`, `blocked`, `companyBlocked`, `unsubscribed`, `bounced`
+- `readyForCampaign` is set true by `approve_contact`
 
-`minLeadScore` on a source agent is the 0–1 ICP threshold, usually 0.6 or 0.8. It is not `total_scoring`.
+`scoreFrom` and `scoreTo` are documented as a 0–3 filter on `total_scoring`. A sum of a 0–1 score and a 0–3 intent score can exceed 3. If a filter returns nothing surprising, say so and page the unfiltered list. Do not invent a fix.
 
-`GET /v1/daily-recap` returns, for a window of up to 14 days (`since`) or 1–168 hours (default 24): new leads, counts waiting for approval or a check, replies with an `interested` flag, and worth-a-look leads with a `reason`. Rate limit on that route: 10 per minute and 100 per day. There is no daily-recap tool in the published MCP catalog. Do not invent a tool name for it. Call `GET /v1/daily-recap` only when a key is already available.
+`minLeadScore` on a source is the 0–1 ICP threshold, usually 0.6 or 0.8. It is not `total_scoring`.
 
-`GET /v1/agent/{id}/logs` shows which signals produced imported leads. Use it to down-rank a signal that adds volume without imports. Do not launch a signal (10 credits) from this skill.
+`GET /v1/daily-recap` returns, for up to 14 days (`since`) or 1–168 hours (default 24): new leads, counts waiting for approval, replies with an `interested` flag, and worth-a-look leads with a `reason`. That route is limited to 10 requests per minute and 100 per day. The MCP tools page reviewed on 2026-12-12 has no daily-recap tool. Do not invent a tool name for it. Call `GET /v1/daily-recap` only when a key is already available. Otherwise treat `state=answered` as replied, and judge interest from the message text. A missing reply is unknown, not "not interested".
 
-## Actions that need explicit approval
+`get_agent_logs` shows which signals produced imports. Use it to down-rank a noisy signal. Do not call `launch_source_signal` from this skill.
 
-- `POST /v1/contact/{id}/approve` for named contacts. No MCP approve tool is published. `reject_contact` and `unreject_contact` exist. Rejecting removes a lead from scheduling. Unrejecting does not approve it.
-- `reveal_leads` or `reveal_companies`: 0.5 credit each, and only for Now accounts that are still masked
-- `enrich_contact_email` or `POST /v1/enrichment/email`: 1 credit when found
-- `enrich_contact_phone` or `POST /v1/enrichment/phone`: 10 credits when found
-- `activate_campaign`, `send_unibox_message`: out of scope. Hand sending to `outbound-campaigns`
+## Order on a connected account
 
-`impersonate_user` only when the user asks to rank a specific teammate's book, and only as an organization owner.
+1. Interested replies, from the daily recap when a key exists, otherwise from replied threads.
+2. `review=to_review` for the list they care about. These are not yet contacted when the campaign is in review.
+3. New contacts with a timing signal, deduped against replies and against any prior briefing in the conversation.
+4. Cut at their capacity. State the credit cost of any missing channel. Stop.
 
-## Order of work on a connected account
+## Explicit approval
 
-1. `get_intent_type_counts` so labels stay faithful.
-2. Contacts in `review=to_review` for the list the user cares about.
-3. Replies in `state=answered`, especially interested ones, before cold names.
-4. Remaining contacts with a timing signal, cut by capacity.
-5. State the credit cost of any missing channel. Stop.
+- `approve_contact` for named people. It clears a rejection and lets the campaign contact them at the next launch. `reject_contact` removes them from scheduling. `unreject_contact` returns them to review and does not approve them.
+- `reveal_leads` or `reveal_companies`: 0.5 credit each, only for Now accounts still masked. Do not pass `listId` unless they approved saving them.
+- Email enrichment: 1 credit when found. Phone: 10 when found. A miss is free. Prefer `enrich_contact_email` and `enrich_contact_phone` (async, poll `get_contact`) or `find_email_by_linkedin_url` and `find_phone_by_linkedin_url`.
+- `add_contacts_to_list` enrolls people in the list's campaign. Do not use it to "organize" a ranking.
+- `activate_campaign` and `send_unibox_message` belong to `outbound-campaigns`.
+
+`impersonate_user` only when they ask to rank a teammate's book, and only as an organization owner.

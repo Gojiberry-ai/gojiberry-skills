@@ -1,71 +1,81 @@
-# Gojiberry skills
+# Customer acquisition skills for AI agents
 
-Sales skills for AI agents. They find B2B customers, judge buying signals, build lookalike companies, design outbound campaigns, and rank the accounts worth a conversation.
+Install five skills and your agent finds buyers, reads buying signals, expands from your best customers, ranks who to contact today, and drafts the outreach. The skills are useful with public information and your own notes. Connect [Gojiberry](https://gojiberry.ai/) when you want the directory, continuous signal monitoring, or sending from your own LinkedIn and email accounts.
 
-The skills follow the [Agent Skills](https://agentskills.io/specification) format. They are useful with public information and the user's own notes. When a Gojiberry account is connected, they can use the documented [MCP server](https://dev.gojiberry.ai/mcp-server) and [API](https://dev.gojiberry.ai/). They do not send messages or spend credits unless the user approves that action.
-
-Private repository: [pe-domino/gojiberry-skills](https://github.com/pe-domino/gojiberry-skills). Keep it private. Transfer to `Gojiberry-ai/skills` only after CTO validation. Do not publish it to skills.sh before that transfer.
+They follow the [Agent Skills](https://agentskills.io/specification) format. Nothing is sent, and no credits are spent, unless you approve that action.
 
 ## Skills
 
-| Skill | What it does |
+| Skill | You get |
 | --- | --- |
-| `prospecting` | Turn an offer into an ICP, a search plan, and a list of companies and people with evidence. |
-| `buying-signals` | Decide which intent signals are worth acting on, and how to watch them. |
-| `lookalike-companies` | Find companies that share why current customers bought, not just an industry label. |
-| `outbound-campaigns` | Design a LinkedIn and email sequence and keep it paused until send is approved. |
-| `prioritize-accounts` | Rank a book of accounts by fit, timing, and access. |
+| [prospecting](skills/prospecting/SKILL.md) | Qualified companies and the people to contact, with evidence. |
+| [buying-signals](skills/buying-signals/SKILL.md) | Buyers in market now, the signals worth watching, or a paused monitor. |
+| [lookalike-companies](skills/lookalike-companies/SKILL.md) | Companies that resemble the customers who got value, not every logo. |
+| [outbound-campaigns](skills/outbound-campaigns/SKILL.md) | A LinkedIn and email sequence, or a review of one, kept paused until you approve the send. |
+| [prioritize-accounts](skills/prioritize-accounts/SKILL.md) | Who to contact today, what is new, and the next action on each account. |
 
-They hand work to each other. Prospecting finds people. Buying signals decide timing. Lookalikes expand from wins. Prioritization picks this week's conversations. Outbound writes the campaign and does not send it on its own.
+They also run as one motion: understand the offer, find buyers, check timing, rank the book, draft the campaign, and stop before anything goes out.
 
 ## Install
 
-Requires Node.js 22.20 or later for the [skills CLI](https://github.com/vercel-labs/skills). From this private repository, GitHub access is required:
+The [skills CLI](https://github.com/vercel-labs/skills) needs Node.js 22.20 or later.
+
+After this repository is public at `Gojiberry-ai/skills`:
+
+```bash
+npx skills add Gojiberry-ai/skills
+```
+
+This private repository, for someone who already has access:
 
 ```bash
 npx skills add pe-domino/gojiberry-skills
 ```
 
-One skill, one agent:
+One skill:
 
 ```bash
-npx skills add pe-domino/gojiberry-skills --skill prospecting -a cursor
+npx skills add pe-domino/gojiberry-skills --skill buying-signals
 ```
 
-From a local clone:
+Paths for Claude, Claude Code, Cursor, Codex, and OpenClaw, plus a copy-paste option when the client has no installer, are in [docs/install.md](docs/install.md). Page copy is in [docs/website.md](docs/website.md).
 
-```bash
-npx skills add ./ --skill prospecting --list
-```
+## Try these
 
-After the repository is transferred to `Gojiberry-ai/skills` and made public, replace `pe-domino/gojiberry-skills` with `Gojiberry-ai/skills`.
+- Find 10 manufacturers in France who still match supplier invoices by hand, and name the finance person. Show evidence. Do not invent emails.
+- Who is in market for this offer right now? I want the companies, not a strategy.
+- Here are our best customers and two who churned. Find companies like the ones who got value.
+- Write a three-step LinkedIn sequence for those buyers. Do not send it.
+- Who should I contact today, and what changed since yesterday?
 
-Client paths, OpenClaw limits, and zip downloads are in [docs/install.md](docs/install.md). Website copy and example prompts are in [docs/website.md](docs/website.md).
+## Agents
+
+The folders match the Agent Skills layout those clients document. Discovery with `npx skills add ./ --list` was run in this repo. Triggering inside each product was not.
+
+| Client | How to install | Limit |
+| --- | --- | --- |
+| Claude Code | `npx skills add <repo> -a claude-code` | Project skills live in `.claude/skills/`. |
+| Cursor | `npx skills add <repo> -a cursor` | Project skills land in `.agents/skills/`. Cursor also reads `.cursor/skills/`. |
+| Codex | `npx skills add <repo> -a codex` | Repository skills live in `.agents/skills/`. |
+| OpenClaw | `npx skills add <repo> -a openclaw`, or install each `skills/<name>` directory | `openclaw skills install git:owner/repo` expects `SKILL.md` at the repo root, so it does not install this catalog. OpenClaw does not install the zip files. |
+| Claude, and any chat without a skill installer | Copy `skills/<name>/` into that client's skills folder, or paste `SKILL.md` into the conversation | Pasting works for that chat. It does not install the skill for later ones. |
 
 ## Connect Gojiberry
 
-The skills work without an account. Connect Gojiberry when you want the directory, continuous sourcing, or sending from your own seats.
-
-- MCP: `https://mcp.gojiberry.ai/mcp`
-- API base: `https://ext.gojiberry.ai`
-- Product: [gojiberry.ai](https://gojiberry.ai/)
-- Docs: [dev.gojiberry.ai](https://dev.gojiberry.ai/)
-
-Codex, as documented by Gojiberry:
+Optional. Server: `https://mcp.gojiberry.ai/mcp`. Guides: [MCP server](https://dev.gojiberry.ai/mcp-server), [API](https://dev.gojiberry.ai/).
 
 ```bash
+claude mcp add --transport http gojiberry https://mcp.gojiberry.ai/mcp
 codex mcp add gojiberry --url https://mcp.gojiberry.ai/mcp
 ```
 
-Sign in when asked. Do not paste API keys into the skills or commit them.
+Claude (claude.ai, Desktop, and mobile) uses a custom connector named `Gojiberry` with that URL: [Connect Claude](https://dev.gojiberry.ai/mcp/clients/claude). Cursor uses [mcp.json or Settings → MCP](https://dev.gojiberry.ai/mcp/clients/cursor). Sign in when asked. Do not paste an API key into a skill file.
+
+OpenClaw has no Gojiberry client page as of 12 December 2026. Do not assume a vendor command exists.
 
 ## Safety
 
-- Research, drafts, and previews do not need credits.
-- Directory search is free and masked. Revealing a lead or a company costs 0.5 credit.
-- A found email costs 1 credit. A found phone costs 10. A miss is free.
-- Launching one signal immediately costs 10 credits even when it finds nobody.
-- A new campaign must be created paused. Activation and inbox replies wait for an explicit yes.
+Directory search is free and masked. Revealing a lead or a company costs 0.5 credit. A found email costs 1. A found phone costs 10. A miss is free. Launching one signal now costs 10 credits even when it finds nobody. New campaigns are created paused. Adding a contact to a list enrolls them in that list's campaign, so the skills do not save people unless you approve it.
 
 ## Develop
 
@@ -74,8 +84,10 @@ python3 tests/validate_skills.py
 ./scripts/package_skills.sh
 ```
 
-The validator checks the Agent Skills frontmatter rules and rejects API paths or MCP tool names that are not on the reviewed surface in `tests/allowed_surface.json`. Update that file only after a change on [dev.gojiberry.ai](https://dev.gojiberry.ai/).
+`./scripts/package_skills.sh` writes `dist/<skill>.zip` for manual install. `dist/` is gitignored.
 
 ## License
 
-MIT, pending company approval of the copyright holder in [LICENSE](LICENSE). See [HANDOFF.md](HANDOFF.md) before publishing.
+MIT. Copyright (c) 2026 SUPERFRUITS SAS. See [LICENSE](LICENSE).
+
+Release review for maintainers is in [HANDOFF.md](HANDOFF.md).

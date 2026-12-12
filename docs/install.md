@@ -1,11 +1,11 @@
 # Install
 
-Reviewed on 12 December 2026 against the Agent Skills spec, the skills CLI agent table, and the client docs linked below. The current repository is the private repo `pe-domino/gojiberry-skills`. Installing from GitHub requires access to that private repo. `Gojiberry-ai/skills` is the later official name, after CTO validation and an explicit transfer. Do not publish this repository.
+Reviewed on 12 December 2026 against the Agent Skills spec, the skills CLI, and the client docs linked below. The skills CLI needs Node.js 22.20 or later.
 
-The skills CLI needs Node.js 22.20 or later.
+This repository is private: `pe-domino/gojiberry-skills`. Installing from GitHub requires access. After CTO approval and transfer, the public name is `Gojiberry-ai/skills`. Replace the owner and name in the commands below at that point. Do not publish before then.
 
 ```bash
-# Inspect this clone without installing
+# See the five skills without installing
 npx skills add ./ --list
 
 # Install every skill into the current project
@@ -15,60 +15,74 @@ npx skills add ./
 npx skills add ./ --skill buying-signals
 ```
 
-Add `-g` (or `--global`) for a user-wide install. Add `-a` (or `--agent`) to target a client. Repeat `-a` for several clients. `--yes` skips prompts. `DISABLE_TELEMETRY=1` opts out of skills CLI telemetry.
+`-g` installs for the user. `-a` picks a client. Repeat `-a` for several. `--yes` skips prompts.
 
 ```bash
-npx skills add ./ --skill prospecting --skill prioritize-accounts \
+npx skills add pe-domino/gojiberry-skills \
   -a claude-code -a cursor -a codex -a openclaw --yes
 ```
 
-From the private GitHub repository, for someone who already has access:
-
-```bash
-npx skills add pe-domino/gojiberry-skills
-```
-
-After transfer to the official organization, replace `pe-domino/gojiberry-skills` with `Gojiberry-ai/skills`.
+`npx skills add ./ --list` was run here and found all five skills. It did not install them. Triggering inside Claude, Claude Code, Cursor, Codex, or OpenClaw was not run.
 
 ## Where each client reads skills
 
-| Client | Project install from the skills CLI | Also read, from that client's docs | Global |
+| Client | skills CLI project path | Also read, from that client's docs | Global |
 | --- | --- | --- | --- |
 | Claude Code | `.claude/skills/` | Project `.claude/skills/`, personal `~/.claude/skills/`. [Claude Code skills](https://code.claude.com/docs/en/skills) | `~/.claude/skills/` |
-| Cursor | `.agents/skills/` | Project `.agents/skills/` and `.cursor/skills/`. User `~/.agents/skills/` and `~/.cursor/skills/`. Compatibility folders `.claude/skills/` and `.codex/skills/`. [Cursor skills](https://cursor.com/docs/context/skills) | `~/.cursor/skills/` |
+| Cursor | `.agents/skills/` | Project `.agents/skills/` and `.cursor/skills/`. User `~/.agents/skills/` and `~/.cursor/skills/`. Also `.claude/skills/` and `.codex/skills/`. [Cursor skills](https://cursor.com/docs/context/skills) | `~/.cursor/skills/` |
 | Codex | `.agents/skills/` | Repository `.agents/skills/` from the working directory up to the repo root. User `~/.agents/skills/`. Admin `/etc/codex/skills/`. [Codex skills](https://developers.openai.com/codex/skills) | `~/.agents/skills/` |
 | OpenClaw | `skills/` in the project | Workspace `<workspace>/skills` wins, then `<workspace>/.agents/skills`, then `~/.agents/skills`, then `~/.openclaw/skills`. [OpenClaw skills](https://docs.openclaw.ai/skills) | `~/.openclaw/skills/` |
 
-Manual install is the same idea: copy `skills/<name>/` into the folder for that client. The directory you copy must contain `SKILL.md`.
+Manual install is the same idea: copy `skills/<name>/` so that `SKILL.md` sits inside the folder you copy.
 
-Cursor can also import a GitHub repository that contains `.cursor-plugin/marketplace.json`. This repo includes that file, with the plugin source set to the repository root. That import path was not click-tested here. The skills CLI path is the one to use until someone confirms the marketplace import against a published repo.
+Cursor can import a GitHub repository that contains `.cursor-plugin/marketplace.json`. This repo includes that file, with the plugin source set to `.`. That import was not click-tested. Use the skills CLI until someone confirms it.
 
-This repo does not include a Claude marketplace manifest or a bundled `mcp.json`. Connecting Gojiberry is a separate step: add `https://mcp.gojiberry.ai/mcp` in the client's MCP settings. Codex's documented command is `codex mcp add gojiberry --url https://mcp.gojiberry.ai/mcp`.
+Claude's chat apps do not use the skills CLI paths above. For Claude, use the copy below or the connector in the next section. This repo has no Claude marketplace manifest and no bundled `mcp.json`.
 
-## OpenClaw specifics
+## No skill installer
 
-`openclaw skills install git:owner/repo` expects `SKILL.md` at the repository root. This repository is a catalog, so that command does not install the five skills. Use one of these instead:
+Copy the skill folder and drop it into a path from the table. Or paste `skills/<name>/SKILL.md` into the conversation. Pasting applies to that chat. It does not install the skill for the next one. The reference files next to `SKILL.md` are part of the skill. Copy the whole folder when you can.
+
+`./scripts/package_skills.sh` writes `dist/<skill>.zip`. Unzip and copy the folder. The zips are gitignored. OpenClaw's installer does not accept a zip path. GitHub's "Download ZIP" on the repository downloads the whole catalog.
+
+## OpenClaw
+
+`openclaw skills install git:owner/repo` expects `SKILL.md` at the repository root. This catalog has five, so that command does not install them. Use:
 
 ```bash
-# After cloning
 openclaw skills install ./skills/prospecting
 openclaw skills install ./skills/buying-signals
 openclaw skills install ./skills/lookalike-companies
 openclaw skills install ./skills/outbound-campaigns
 openclaw skills install ./skills/prioritize-accounts
-
-# Or let the skills CLI place them in OpenClaw's project skills folder
-npx skills add ./ -a openclaw
 ```
 
-`openclaw skills install` does not accept a zip path. `openclaw skills install git:pe-domino/gojiberry-skills` also fails, because this catalog has no `SKILL.md` at the repository root. Install each `./skills/<name>` directory, or use `npx skills add pe-domino/gojiberry-skills -a openclaw`.
+or `npx skills add pe-domino/gojiberry-skills -a openclaw`.
 
-skills.sh and ClawHub listings are public distribution. Do not publish there while this repository is private. After an approved public transfer, OpenClaw can install a synchronized listing with `openclaw skills install skills-sh:Gojiberry-ai/skills/<skill>`. Those installs stay marked not scanned by ClawHub until each folder is published with `clawhub skill publish ./skills/<skill>`. That publish needs credentials and is not part of this repository.
+skills.sh and ClawHub are public. Do not publish there while this repository is private. After an approved public transfer, `openclaw skills install skills-sh:Gojiberry-ai/skills/<skill>` stays marked not scanned by ClawHub until each folder is published with `clawhub skill publish`. That needs credentials and is not part of this repository.
 
-## Downloadable packages
+## Connect Gojiberry
 
-`./scripts/package_skills.sh` writes `dist/<skill>.zip`. Each zip contains that skill's folder, with `SKILL.md` inside it. Unzip and copy the folder into a client path above.
+Optional, and separate from installing the skills. Official server: `https://mcp.gojiberry.ai/mcp`. Index: https://dev.gojiberry.ai/mcp-server.
 
-The zips are gitignored. Attach them to a GitHub Release when you publish. They are for manual install. OpenClaw will not install the zip itself.
+| Client | Official method | Doc |
+| --- | --- | --- |
+| Claude | Customize → Connectors → Add → Custom → Web. Name `Gojiberry`. URL above. Then Connect and allow access. | https://dev.gojiberry.ai/mcp/clients/claude |
+| Claude Code | `claude mcp add --transport http gojiberry https://mcp.gojiberry.ai/mcp`, then `/mcp` | https://dev.gojiberry.ai/mcp/clients/claude-code |
+| Cursor | Settings → MCP, or `mcp.json` with the URL, then Connect | https://dev.gojiberry.ai/mcp/clients/cursor |
+| Codex | `codex mcp add gojiberry --url https://mcp.gojiberry.ai/mcp` | https://dev.gojiberry.ai/mcp/clients/codex |
+| OpenClaw | No official Gojiberry client page as of 12 December 2026 | Do not invent a command |
 
-GitHub's "Download ZIP" on the repository downloads the whole catalog, which is a fine way to grab every skill at once.
+Cursor `mcp.json`, user-wide or in one project:
+
+```json
+{
+  "mcpServers": {
+    "gojiberry": {
+      "url": "https://mcp.gojiberry.ai/mcp"
+    }
+  }
+}
+```
+
+Sign in when the client asks. A headless API key belongs in an environment variable, as those client pages describe. Do not commit a key.

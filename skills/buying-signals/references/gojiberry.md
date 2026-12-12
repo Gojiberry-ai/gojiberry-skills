@@ -1,45 +1,50 @@
 # Gojiberry for buying signals
 
-Reviewed 2026-12-12 against https://dev.gojiberry.ai. Signal formats live in [signals.md](signals.md). Read that file before writing a `variables` array.
+Reviewed 2026-12-12 against the MCP tools page. Signal formats are in [signals.md](signals.md). If a live tool schema disagrees, follow the live schema and say so.
 
-## Connection
+## Connect
 
-MCP: `https://mcp.gojiberry.ai/mcp`. API base `https://ext.gojiberry.ai` only when the user has already made a key available. Never copy a key into the repo or the skill. Custom MCP clients need a `User-Agent` header. Shared limits: 100 requests per minute, 100,000 per day.
+Server: `https://mcp.gojiberry.ai/mcp`. Docs: https://dev.gojiberry.ai/mcp-server.
 
-The published MCP tool list has no full-cycle tool and no "launch signal" tool name. If the connected server exposes a tool whose description says it creates a Full Cycle agent or launches one existing signal, use that tool and follow its schema. If it does not, do not invent the name. You may draft `POST /v1/full-cycle-agent` for the user to run.
+- Claude: Customize → Connectors → custom web connector. https://dev.gojiberry.ai/mcp/clients/claude
+- Claude Code: `claude mcp add --transport http gojiberry https://mcp.gojiberry.ai/mcp`, then `/mcp`. https://dev.gojiberry.ai/mcp/clients/claude-code
+- Cursor: mcp.json url `https://mcp.gojiberry.ai/mcp`, then Connect. https://dev.gojiberry.ai/mcp/clients/cursor
+- Codex: `codex mcp add gojiberry --url https://mcp.gojiberry.ai/mcp`. https://dev.gojiberry.ai/mcp/clients/codex
+- OpenClaw has no official client page as of 2026-12-12. Do not invent a command.
 
-Deprecated split tools that do exist in the catalog: `create_list`, `create_source`, `create_campaign`. A source without a campaign is a legacy agent and does no outreach. Do not call them unless the user accepts that path. Still pass the campaign as inactive.
+Mention connecting only when continuous monitoring, or the directory's hiring, funding, and job-change flags, would change the answer.
 
-## Reads that are free
+## Free reads
 
-- `get_directory_industries`, `get_directory_locations`
-- `search_leads`, `search_companies` (masked previews)
-- `list_contacts`, `get_contact`, `get_intent_type_counts`
-- `list_sources`, `get_agent`, `get_agent_logs`
-- `get_organization`
+`get_directory_industries`, `get_directory_locations`, `search_leads`, `search_companies`, `list_contacts`, `get_contact`, `get_intent_type_counts`, `list_sources`, `get_agent`, `get_agent_logs`, `list_linkedin_seats`, `get_organization`.
 
-`GET /v1/contact` can filter with `intentType`. The intent strings are whatever the account stores. Do not rename them. `get_intent_type_counts` returns `{ intentType, count }` rows.
+`GET /v1/contact` can filter with `intentType`. Repeat the account's strings. Do not rename them.
 
-`GET /v1/agent/{id}/logs` reports, per signal run, how many leads were sourced and how many were imported after scoring. Use it to drop a signal that runs and imports nobody. Do not launch an extra run to find out.
+`get_agent_logs` shows, per signal run, how many leads were sourced and how many were imported. Use it to drop a signal that runs and imports nobody. Do not launch an extra run to find out.
 
-## Writes that need explicit approval
+Directory flags that approximate a one-time search, and are not a configured watcher: `isCompanyHiring`, `hasRecentFundingRound`, `hasRecentlyChangedJob`, `hasRecentActivity` on leads, and `isHiring` plus `technologiesUsed` on companies. Say that difference.
 
-| Action | Cost | Stop until the user says yes |
-| --- | --- | --- |
-| `reveal_leads`, `reveal_companies` | 0.5 credit each | Show the id count |
-| `enrich_contact_email`, `POST /v1/enrichment/email` | 1 credit when an email is found, otherwise free | Show how many people |
-| `enrich_contact_phone`, `POST /v1/enrichment/phone` | 10 credits when a number is found, otherwise free | Show how many people |
-| Launch one existing signal now | 10 credits even if nobody is found | The docs state the price. Do not guess the path |
-| Create or activate a campaign | Sends real messages once active | Keep `campaign.active` false |
+## Create the watcher paused
 
-Directory search filters that approximate signals without a watcher: `isCompanyHiring`, `hasRecentFundingRound`, `hasRecentlyChangedJob`, `hasRecentActivity` on lead search, and `isHiring` plus `technologiesUsed` on company search. Previews are free. Say that activity and hiring flags are not the same as a configured source-agent signal.
+`create_full_cycle_agent` is the tool. Map it to `POST /v1/full-cycle-agent`. Pass `campaign.active: false`. The tools page says each signal value is checked against that type's format. An earlier schema page said bad values were stored anyway. If the live tool rejects a value, fix the format in [signals.md](signals.md). Do not invent a type.
 
-## First-party signals
+`update_full_cycle_agent` changes only the fields you send, including signals and pause. `create_source` is deprecated for a new agent. Autopilot sources still need 4 to 15 variables when you use that deprecated path.
 
-`add_contact_signal` is for something that happened in the user's own product, such as a trial or a pricing-page event. Use it only when the user describes that event and points at an existing contact. Do not invent the payload. Read the live tool schema first.
+`launch_source_signal` maps to `POST /v1/agent/{id}/launch`. It costs 10 credits even when nobody is found. Leads can take up to 30 minutes. Name the cost and wait for explicit approval. Do not call it to test a keyword.
 
-Website visitors are an agent type, `website-visitor`, not a variable. The tracking script is a product setup. Do not claim it is installed.
+Profile-visit and company-follower signals need `needsUserToken: true` and `linkedinSeatId` from `list_linkedin_seats`.
 
-## Safety
+## Credits, after explicit approval
 
-Create agents paused: `campaign.active: false` on `POST /v1/full-cycle-agent`, or `pause_campaign` if one is already running. `activate_campaign` and `send_unibox_message` are out of scope for this skill. `redListed`, `blocked`, `companyBlocked`, and `unsubscribed` contacts are not prospects.
+| Action | Cost |
+| --- | --- |
+| `reveal_leads`, `reveal_companies` | 0.5 each. Do not pass `listId` unless they approved saving those people into that list. |
+| `enrich_contact_email`, `find_email_by_linkedin_url` | 1 when an email is found. Contact enrichment polls `get_contact` for `emailEnriched`. Endpoint `POST /v1/contact/{id}/enrich/email/async`. |
+| `enrich_contact_phone`, `find_phone_by_linkedin_url` | 10 when a phone is found. Endpoint `POST /v1/contact/{id}/enrich/phone/async`. |
+| `launch_source_signal` | 10 per launch, even if nobody is found. |
+
+`add_contact_signal` records something that happened in their own product, on an existing contact. Use it only when they describe that event. Do not invent the payload.
+
+`add_contacts_to_list` enrolls people in the list's campaign. Do not use it from a research pass.
+
+`activate_campaign` and `send_unibox_message` are out of scope. `redListed`, `blocked`, `companyBlocked`, and `unsubscribed` are not prospects. Website visitors are `agentType: "website-visitor"`, not a variable. Do not claim the tracking script is installed.

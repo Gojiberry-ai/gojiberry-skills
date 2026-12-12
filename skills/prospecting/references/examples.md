@@ -1,53 +1,35 @@
 # Prospecting examples
 
-The companies below are fictional. They show the shape of a good answer. Do not present them as research.
+Illustrative. Northwind Ledger, Atelier Mohr, and the people below are fictional. Do not present them as research or as a Gojiberry result.
 
 ## Prompt
 
 "We sell Northwind Ledger, software that matches supplier invoices to purchase orders for manufacturers with 100 to 500 employees in France and Germany. Find 5 accounts and the person to contact."
 
-## Missing input worth asking
+The user asked for people, so the answer is a prospect table. Assume the economic buyer is the finance director, and label that assumption, unless their site or notes say otherwise. Do not stop after the ICP.
 
-Whether they already have customers, and whether finance or operations owns the budget. If the user says "just draft it", assume the economic buyer is the finance director and label that assumption.
-
-## Expected output
+## Expected shape
 
 ```markdown
-# Prospect list: invoice matching → French and German manufacturers, 100–500 employees
+# Prospects: invoice matching → French and German manufacturers
 
-## ICP
-- Causal condition: the company receives enough supplier invoices that a person still matches them to purchase orders.
-- Buyer: finance director or head of accounting. They own the close.
-- Blocker: IT, if a new tool has to pass the ERP.
-- Company constraints: manufacturer, roughly 100–500 employees, France or Germany, not a pure distributor.
-- Disqualifiers: accounting firms, software vendors, fewer than 100 employees, existing Northwind customers.
-
-## Search plan
-- Motion: title search inside firmographic filters.
-- Account filters: manufacturing; France or Germany; size band that can employ a finance team.
-- People filters: finance director, head of accounting, or controller. Skip a generic CEO unless the company is at the small end and has no finance leader.
-- Sources: company site (what they make), careers page (finance hiring), public registry or LinkedIn company page.
-- Stop rule: 5 accounts with a named finance owner, or stop and say the size band is too wide.
+## Who we looked for
+- Causal condition (assumption, from the prompt): a person still matches supplier invoices to purchase orders.
+- Buyer (assumption): finance director or head of accounting.
+- Blocker: IT, if a new tool has to pass the ERP. Unknown until a source says so.
+- Disqualifiers: accounting firms, software vendors, existing Northwind customers, under 100 employees.
 
 ## Prospects
-| Account | Person | Role | Why they fit | Evidence | Confidence | First angle |
+| Account | Person | Role | Why they fit | Evidence | Status | First angle |
 | --- | --- | --- | --- | --- | --- | --- |
-| Atelier Mohr GmbH | unknown | Finance director | Metal components, about 220 employees, Germany | Company site says made-to-order parts; careers page lists an accountant | medium | Ask how supplier invoices are matched before month-end |
-| (next rows only if a real source was opened) | | | | | | |
+| Atelier Mohr | Camille Bernard | Finance director | Multi-site manufacturer; careers page is hiring an accounts-payable clerk | Careers page, opened 2026-03-02 | verified | You are hiring someone to match invoices. Is that still a weekly job? |
+| Helio Presses | Unknown | Head of accounting | Makes industrial presses in Lyon. No finance leader named on the site | Company site, "about" page | assumption on the person | Who owns the supplier-invoice close? |
 
-## Cut line
-Left out a 40-person workshop: too small for a dedicated finance owner. Left out a French software company: not a manufacturer.
+## Left off
+A distributor with 80 employees. The size disqualifier removed them.
 
-## Sources and assumptions
-Assumed the buyer is finance, not procurement. Person names stay unknown until a page that names them is opened. No emails were guessed.
+## Sources
+Pages actually opened, listed with dates. Fields not on those pages stay unknown. No emails invented.
 ```
 
-## Weak answer to avoid
-
-A table of "CFOs at SaaS companies" with invented email addresses and no reason the manufacturer ICP was dropped.
-
-## Gojiberry prompt
-
-"Search Gojiberry for finance directors at manufacturers in France. Show me the free preview before you reveal anyone."
-
-Expected behavior: call the directory suggestions if the industry label is uncertain, run a lead search, show masked rows and `alreadyInContacts`, and stop before reveal until the user approves a credit count. See [gojiberry.md](gojiberry.md).
+A connected Gojiberry run adds a masked `search_leads` preview and stops before `reveal_leads` unless they approve the count. It does not create a campaign.

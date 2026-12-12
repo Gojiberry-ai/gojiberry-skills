@@ -1,62 +1,33 @@
 # Buying-signal examples
 
-Fictional. Do not present the rows as live research.
+Illustrative. The companies and events are fictional. Do not present them as live intent.
 
-## Prompt
+## Find people now
 
-"Northwind Ledger matches supplier invoices for mid-size manufacturers. Which signals should we track for finance directors in France and Germany?"
+Prompt: "Who is in market for Northwind Ledger this month? We match supplier invoices for mid-size manufacturers in France."
 
-## Expected keep / drop
+They asked for people. Return rows, not a strategy memo.
 
-Keep:
+```markdown
+# In market: invoice matching
 
-| Signal | Event you can point at | Why it predicts a conversation | False positive | Where to see it |
-| --- | --- | --- | --- | --- |
-| New finance leader | A finance director started in the last 90 days | New owners reopen how the close is done | A director who moved between two plants of the same process | Company posts, role start dates |
-| Hiring AP clerks | An open accounts-payable role that mentions invoice volume | They are staffing the manual job the product replaces | A generic "accountant" post with no volume | Careers page |
-| Competitor invoice post | Someone in finance liked a post about invoice automation | They engaged with the problem | A like on the competitor's New Year post | The competitor's recent posts |
-| ERP keyword | Engagement with posts about SAP or Dynamics invoice matching | Names the system the product has to sit beside | Any mention of SAP with no finance context | Posts containing a tight phrase |
+| Account | Person | Signal | Date | Evidence | Fit | Next action |
+| --- | --- | --- | --- | --- | --- | --- |
+| Atelier Mohr | Camille Bernard | Job post for an accounts-payable clerk who "matches invoices to POs" | 2026-03-02 | Careers URL | Manufacturer, ~200 people, France | Confirm the post is still open, then a one-line question |
+| Helio Presses | Unknown | Series B announced | 2024-11-01 | Press release | Manufacturer, but the round is outside 90 days | Not this week. Watch for a finance hire |
 
-Drop:
-
-| Signal | Why it failed the test |
-| --- | --- |
-| Keyword "manufacturing" | Half the market matches. It is a fit filter, not timing. |
-| Any new hire | A new plant manager does not own the invoice match. |
-| Series A, any sector | Funding without a tie to payables is not this offer's trigger. |
-
-This week's action: open the careers pages of ten manufacturers that already fit, and only then look for a finance director. A job post with no buyer stays in Watch.
-
-## Gojiberry payload shape
-
-Show this for approval. Do not send it until the user accepts a paused agent.
-
-```json
-{
-  "name": "Northwind — manufacturer finance, FR/DE",
-  "agent": {
-    "agentType": "autopilot",
-    "targetJobTitles": ["Finance Director", "Head of Accounting"],
-    "targetIndustries": ["<value from directory industries>"],
-    "targetCompanySizes": ["<bracket the account already uses>"],
-    "targetLocations": ["France", "Germany"],
-    "targetCompanyTypes": ["Private Company"],
-    "minLeadScore": 0.6,
-    "variables": [
-      { "type": "RECENTLY_CHANGED_JOB", "value": "true" },
-      { "type": "HIRING", "value": "true" },
-      { "type": "SEARCH_KEYWORD", "value": "\"invoice matching\"" },
-      { "type": "COMPETITOR_PAGE_URL", "value": "https://www.linkedin.com/company/<real-slug>" }
-    ]
-  },
-  "campaign": { "active": false, "steps": [] }
-}
+## Unknown
+No dated event found for three other manufacturers. That is unknown, not proof they are out of market.
 ```
 
-The empty `steps` array is not a valid campaign. Replace it using `outbound-campaigns` before creation. Four variables is the minimum when any are sent. Industry and size must come from the directory suggestions or an existing agent, not from a guessed label. The competitor URL must be a real LinkedIn company page the user named.
+## Choose what to monitor
 
-## Prompt that should not spend credits
+Prompt: "Which buying signals should we track?"
 
-"Just tell me which signals matter."
+Keep four to six. A hiring post for the job the product replaces, a new finance director, a recent round that funds operations, and a keyword a buyer would write, such as `"\"invoice matching\""`. Drop "AI", "software", and hiring a designer. Name where to see each one this week without Gojiberry.
 
-Answer with the Keep / Drop tables. Do not reveal leads and do not launch a signal.
+## Start monitoring
+
+Prompt: "Set this up in Gojiberry."
+
+Show a paused `create_full_cycle_agent` payload: `campaign.active: false`, 4 to 15 variables, no `EVENT_KEYWORD`. Create it only after they approve the paused draft. `launch_source_signal` is a separate yes and costs 10 credits even if nobody is found. If Gojiberry is not connected, give the manual check and the Claude, Claude Code, Cursor, or Codex link from [gojiberry.md](gojiberry.md). Do not claim the agent exists.

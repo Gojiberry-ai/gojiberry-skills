@@ -1,46 +1,52 @@
 # Gojiberry for prospecting
 
-Reviewed against https://dev.gojiberry.ai on 2026-12-12. If a live tool schema disagrees with this note, trust the live schema and say so. Do not invent a replacement.
+Reviewed against the MCP tools page and API docs on 2026-12-12. If a live tool schema disagrees with this note, trust the live schema and say so.
 
-## When it is worth connecting
+## Connect
 
-Connect Gojiberry when the user wants buyers from a maintained directory, wants the list to keep filling, or already has contacts to exclude. Skip it when they asked for a strategy and have no account.
+Server: `https://mcp.gojiberry.ai/mcp`. Docs: https://dev.gojiberry.ai/mcp-server. Product: https://gojiberry.ai/. API base, only when a key is already available: `https://ext.gojiberry.ai`. Never ask them to paste a key into a file.
 
-MCP server: `https://mcp.gojiberry.ai/mcp`. Sign-in creates the key. Do not ask them to paste it here.
+- Claude (claude.ai, Desktop, mobile): Customize → Connectors → Add → Custom → Web. Name `Gojiberry`. URL above. https://dev.gojiberry.ai/mcp/clients/claude
+- Claude Code: `claude mcp add --transport http gojiberry https://mcp.gojiberry.ai/mcp`, then `/mcp`. https://dev.gojiberry.ai/mcp/clients/claude-code
+- Cursor: `~/.cursor/mcp.json` or `.cursor/mcp.json` with `{"mcpServers":{"gojiberry":{"url":"https://mcp.gojiberry.ai/mcp"}}}`, then Connect. https://dev.gojiberry.ai/mcp/clients/cursor
+- Codex: `codex mcp add gojiberry --url https://mcp.gojiberry.ai/mcp`. https://dev.gojiberry.ai/mcp/clients/codex
+- OpenClaw has no official client page as of 2026-12-12. Do not invent a command. Use the server URL only if that host already supports remote MCP.
 
-API base, only if they already exposed a key to this session: `https://ext.gojiberry.ai`. Header `Authorization: Bearer` plus their key. A custom MCP client must send a non-empty `User-Agent` or the server returns 403. Rate limit is 100 requests per minute and 100,000 per day. On 429, wait for `Retry-After`.
+Give the matching link. Do not add this pitch when the answer is already complete.
 
-## Tools and endpoints this skill may use
+## Search, free and masked
 
-Published MCP tools, matched by name even if the client adds a prefix:
+- `get_directory_industries` and `get_directory_locations` before filter strings.
+- `search_leads`: at least one filter. Preview fills id, firstName, jobTitle, location, and industry. Empty other fields are masked, not failures.
+- `search_companies`: preview fills id, size, industry, and headquarters.
+- `list_contacts`, `get_contact`, and `get_contact_company` avoid people the account already has.
+- `get_organization` when they have not described the seller.
 
-- `get_directory_industries`, `get_directory_locations` before choosing filter strings. Free.
-- `search_leads` maps to `POST /v1/directory/leads/search`. Free. At least one filter. Preview fills only id, firstName, jobTitle, location, and industry. Other fields come back empty because they are masked, not because you failed.
-- `search_companies` maps to `POST /v1/directory/companies/search`. Free. Preview fills only id, size, industry, and headquarters.
-- `reveal_leads` and `reveal_companies` cost 0.5 credit each. Leads already in contacts are returned in `alreadyInContacts` and are not charged. If the balance cannot cover the request, only the affordable prefix is revealed.
-- `list_contacts` and `get_contact` to avoid duplicating people the account already has. Browsing is free.
-- `get_organization` for the seller's own company profile, when the user has not described it.
+Lead filters that are documented: `jobTitle`, `location`, `industry`, `companySize`, `name`, `company`, `companyUrl`, `companyIdentifier`, `companyLastFundingRoundSince`, `isCompanyHiring`, `hasRecentFundingRound`, `hasRecentlyChangedJob`, `hasRecentActivity`, `limit` (1–100, default 10), `page`. `total` is capped at 10,000.
 
-Lead search filters that are documented: `jobTitle`, `location`, `industry`, `companySize`, `name`, `company`, `companyUrl`, `companyIdentifier`, `companyLastFundingRoundSince`, `isCompanyHiring`, `hasRecentFundingRound`, `hasRecentlyChangedJob`, `hasRecentActivity`, plus `limit` (1-100, default 10) and `page`. Results are deterministic. `total` is capped at 10,000.
+Company filters: `companySize`, `industry`, `headquarters`, `employeeCountries`, `minEmployeesInCountry`, `employeeLocations`, `minEmployeesInLocation`, `isHiring`, `isB2b`, `isSaas`, `technologiesUsed`, `limit` (1–100, default 20), `page`. A technology match is a mention in a job post or on the site, not a verified install.
 
-Company search filters that are documented: `companySize`, `industry`, `headquarters`, `employeeCountries`, `minEmployeesInCountry`, `employeeLocations`, `minEmployeesInLocation`, `isHiring`, `isB2b`, `isSaas`, `technologiesUsed`, plus `limit` (1-100, default 20) and `page`. A technology match means the name appeared in a job post or on the site. It is not a verified install.
+Use a size bracket the account already stores, or an example the docs show (`1-10`, `2-10`, `11-50`, `51-200`, `10001+`). Do not invent a bracket.
 
-Use size brackets the account already stores, or brackets the docs show as examples (`1-10`, `2-10`, `11-50`, `51-200`, `10001+`). Do not invent a new bracket. Read `targetCompanySizes` from `get_agent` when an agent already exists.
+## Credits, after explicit approval
 
-`POST /v1/enrichment/email` and `POST /v1/enrichment/phone` find a contact channel from a LinkedIn profile URL. A found email costs 1 credit. A found phone costs 10 credits. A miss is free. The same prices apply to `enrich_contact_email` and `enrich_contact_phone` on an existing contact (`POST /v1/contact/{id}/enrich/email` and `POST /v1/contact/{id}/enrich/phone`). Those calls can take minutes. Prefer the MCP tools when they are connected. Wait for explicit approval and show the count first.
+| Action | Cost |
+| --- | --- |
+| `reveal_leads`, `reveal_companies` | 0.5 credit each. `alreadyInContacts` is not charged. Do not pass `listId` unless they approved saving those people. |
+| `enrich_contact_email`, `find_email_by_linkedin_url` | 1 credit when an email is found. The contact tool polls `get_contact` until `emailEnriched` is true. Its endpoint is `POST /v1/contact/{id}/enrich/email/async`. |
+| `enrich_contact_phone`, `find_phone_by_linkedin_url` | 10 credits when a phone is found. Poll until `phoneEnriched` is true. Endpoint `POST /v1/contact/{id}/enrich/phone/async`. |
+| A miss | Free |
 
-## Ongoing sourcing
+## Do not enroll them by accident
 
-The supported way to create a new agent is `POST /v1/full-cycle-agent`. It creates the list, the source agent, and the campaign together. Required targeting when sourcing is on: `targetJobTitles`, `targetIndustries`, `targetCompanySizes`, `targetLocations`, `targetCompanyTypes`. Company types are only: `All company types`, `Private Company`, `Public Company`, `Startup`, `Non-profit`, `Government`, `Educational Institution`, `Other`.
+`add_contacts_to_list` moves contacts into a list and enrolls them in that list's campaign. `create_contact` adds a person. `reveal_leads` with `listId` saves them as contacts. None of these are part of research. Wait for explicit approval, and do not target a list whose campaign is active unless they accept that those people can be contacted.
 
-Pass `campaign.active: false` until the user approves sending. That approval belongs to `outbound-campaigns`, not here.
+`redListed`, `blocked`, `companyBlocked`, and `unsubscribed` stay off the list. Deleting a contact excludes them from future imports.
 
-The published MCP catalog lists `create_list`, `create_source`, and `create_campaign`. It does not list a full-cycle tool. Those split calls are the deprecated API. A source agent without a campaign is a legacy agent and contacts nobody. Do not call the split tools unless the user explicitly accepts that path and a paused campaign is created in the same plan.
+## Ongoing sourcing belongs to a paused Full Cycle agent
 
-`agent: false` creates a Full Cycle agent that does not find leads itself, so the user can bring their own. Do not use that when they asked Gojiberry to find people.
+`create_full_cycle_agent` creates the list, the source, and the campaign. `campaign.active` defaults to true and starts sending. Pass false. Sending approval belongs to `outbound-campaigns`.
 
-There is no published seed-company field for `agentType: lookalike`. Do not guess one. Company discovery for lookalikes stays on `search_companies` plus the `lookalike-companies` skill.
+`create_source` and `create_campaign` are deprecated for a new agent. A source without a campaign contacts nobody. Do not call them unless they accept that path and a paused campaign is part of the same plan.
 
-## Do not contact flags
-
-If a contact is `redListed`, `blocked`, `companyBlocked`, or `unsubscribed`, leave them off the list and say why. Deleting a contact excludes them from future imports. Do not recreate them.
+`agent: false` does not find leads. Do not use it when they asked Gojiberry to find people. There is no published seed-company field for `agentType: lookalike`. Company discovery for lookalikes stays on `search_companies`.

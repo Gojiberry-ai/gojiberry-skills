@@ -1,62 +1,67 @@
 # Gojiberry for outbound campaigns
 
-Reviewed 2026-12-12 against https://dev.gojiberry.ai. Create with the API shape below only when the user has approved a paused draft.
+Reviewed 2026-12-12 against the MCP tools page and the Full Cycle create docs. Create only a paused draft they have approved as words. Activation is a second yes.
 
-## Connection
+## Connect
 
-MCP `https://mcp.gojiberry.ai/mcp`. API `https://ext.gojiberry.ai`. Do not store keys. Custom MCP clients need a `User-Agent`. Limits: 100 per minute, 100,000 per day.
+Server: `https://mcp.gojiberry.ai/mcp`. Docs: https://dev.gojiberry.ai/mcp-server.
 
-Published MCP campaign tools: `list_campaigns`, `get_campaign`, `create_campaign`, `update_campaign`, `activate_campaign`, `pause_campaign`, `delete_campaign`, `get_campaign_logs`, `get_campaign_queue`, `get_campaign_email_queue`, `list_email_seats`.
+- Claude: https://dev.gojiberry.ai/mcp/clients/claude
+- Claude Code: `claude mcp add --transport http gojiberry https://mcp.gojiberry.ai/mcp`, then `/mcp`
+- Cursor: https://dev.gojiberry.ai/mcp/clients/cursor
+- Codex: `codex mcp add gojiberry --url https://mcp.gojiberry.ai/mcp`
+- OpenClaw has no official client page as of 2026-12-12. Do not invent a command.
 
-`create_campaign` maps to the deprecated `POST /v1/campaign`. Prefer `POST /v1/full-cycle-agent`, then `PATCH /v1/full-cycle-agent/{id}`. The campaign id is the Full Cycle id. There is no published MCP tool for that route. If a connected tool's description says it creates the list, source, and campaign together, use it and keep the campaign inactive.
+## Seats first
 
-`delete_campaign` and `delete_source` are permanent. To stop sending, `pause_campaign`. To stop sourcing for a while, pause the source rather than deleting it.
+`list_linkedin_seats` (`GET /v1/linkedin-seat`) before any LinkedIn step. Use a seat that is connected. `list_email_seats` (`GET /v1/email-seat`) before any email step. If the seat is missing, stop that channel. Do not invent an id.
 
-## Create body that matters
+## Create
 
-`agent` targeting is required when the agent should find leads: `targetJobTitles`, `targetIndustries`, `targetCompanySizes`, `targetLocations`, `targetCompanyTypes`. Use `agent: false` when the list is imported by the user.
+`create_full_cycle_agent` (`POST /v1/full-cycle-agent`) is how a new agent is created. `create_campaign` is deprecated and active by default. Do not use it for a new agent unless they accept that path.
 
-`campaign.steps` is required. Documented create types: `invitation`, `invitationNote`, `message`, `voiceMessage`, `visitProfile`, `likePosts`, `email`. The update schema also lists `inMail`. Do not add an `inMail` step on create; it was not in the create type list.
+`campaign.steps` is required. Create types: `invitation`, `invitationNote`, `message`, `voiceMessage`, `visitProfile`, `likePosts`, `email`. The update schema also lists `inMail`. Do not add `inMail` on create.
 
-- At most one connection request (`invitation` or `invitationNote`).
-- A connection request cannot come after a `message` or `voiceMessage`.
+- At most one connection request (`invitation` or `invitationNote`). It cannot come after a `message` or `voiceMessage`.
 - `delayAfterLastStep` is a whole number of days, at least 1, default 2.
-- `invitation` needs no extra text. `invitationNote` needs `note`: max 180 characters, or 280 when `linkedinPremium` is true on `GET /v1/linkedin-seat`.
-- `message` and `email` take `messageMode` `ai` (default when no content) or `same`. In `same` mode, `message` is required, LinkedIn text max 1900 characters, and email also needs `subject`.
-- `same` mode supports only these tags: `[FirstName]`, `[LastName]`, `[Company]`, `[JobTitle]`, `[SenderFirstName]`, `[SenderName]`, `[SenderFullName]`, `[SenderCompany]`. An empty value removes the tag.
-- `voiceMessage` needs `url` of an audio file. Do not invent a file.
-- `likePosts` takes `numberOfPosts` from 1 to 3, default 1.
-- `invitation` and `invitationNote` accept `likePostsBeforeInvitation` and `visitProfileBeforeInvitation`. A visit counts toward the seat's weekly profile visits.
-- `linkedinSeatId` is required when any step is LinkedIn, and forbidden on email-only campaigns. Seats come from `GET /v1/linkedin-seat`.
-- `emailSeatIds` is required when any step is email. Up to 100 seats only when every step is email. Seats come from `list_email_seats` or `GET /v1/email-seat`.
-- `tone`: `professional`, `conversational`, `direct`.
-- `goal`: `conversations` or `demos`.
-- `language` example `en-US`.
-- Email-only campaigns may set `launchHour` (0-23 UTC, default 9) and `activeDays` for all seven days. A campaign with a LinkedIn seat refuses both and uses the seat's schedule.
-- `excludeFirstDegreeFromCampaigns` defaults to true when there is a connection request. Without a connection request, first-degree connections are the only people a LinkedIn message can reach, and setting the flag is a 400.
-- `active` defaults to true. Always send false until explicit approval.
+- `invitationNote` needs `note`: max 180 characters, or 280 when that seat's `linkedinPremium` is true.
+- `message` and `email` take `messageMode` `ai` or `same`. In `same` mode, `message` is required, LinkedIn text max 1900 characters, and email also needs `subject`.
+- `same` mode tags: `[FirstName]`, `[LastName]`, `[Company]`, `[JobTitle]`, `[SenderFirstName]`, `[SenderName]`, `[SenderFullName]`, `[SenderCompany]`. An empty value removes the tag.
+- `voiceMessage` needs a real `url`. Do not invent a file.
+- `likePosts` takes `numberOfPosts` from 1 to 3.
+- `linkedinSeatId` is required when any step is LinkedIn, and forbidden on email-only campaigns.
+- `emailSeatIds` is required when any step is email. Several seats only when every step is email.
+- `tone`: `professional`, `conversational`, `direct`. `goal`: `conversations` or `demos`.
+- `active` defaults to true. Always send false.
+- `excludeFirstDegreeFromCampaigns` defaults to true when there is a connection request. Without one, first-degree connections are the only people a LinkedIn message can reach, and setting the flag is a 400.
 
-## After creation
+Targeting, when the agent should find leads: `targetJobTitles`, `targetIndustries`, `targetCompanySizes`, `targetLocations`, `targetCompanyTypes`. Company types are only `All company types`, `Private Company`, `Public Company`, `Startup`, `Non-profit`, `Government`, `Educational Institution`, `Other`. Use `agent: false` when they are bringing their own list and do not want sourcing.
 
-`PATCH /v1/full-cycle-agent/{id}` changes only fields you send. `campaign.isManual: true` holds new leads for review. List them with `GET /v1/contact?listId={listId}&review=to_review`. Approve with `POST /v1/contact/{id}/approve`. Reject with `POST /v1/contact/{id}/reject` or `reject_contact`.
+## After creation, still paused
 
-Setting `isManual` to false releases waiting leads into sending without review. Do not do that without explicit approval.
+`update_full_cycle_agent` (`PATCH /v1/full-cycle-agent/{id}`) changes only fields you send. Set `campaign.isManual: true` before activation. The create schema reviewed on 2026-12-12 did not include `isManual`. `update_campaign` can also set `isManual`.
+
+Setting `isManual` to false releases waiting leads into sending. That needs its own explicit approval.
+
+`approve_contact` (`POST /v1/contact/{id}/approve`) lets the campaign contact that lead at the next launch. Only the people they name. `reject_contact` removes a lead from scheduling. `unreject_contact` puts them back in review and does not approve them.
 
 On update, steps must keep the same length and type order. A delay in hours is only `delayAfterLastStep: 1` and `delayUnit: "hours"` on the first LinkedIn message step. Do not use hours on create.
 
-`GET /v1/campaign/{id}/logs` is the outreach log. `GET /v1/campaign/{id}/queue` is the LinkedIn or multichannel schedule. `GET /v1/campaign/{id}/email-queue` is email-only. Use the one that matches the campaign.
+`activate_campaign` starts real outreach and needs free capacity: 2 campaigns plus one per assigned Full-cycle Agent add-on. If capacity would fail, stay paused. `pause_campaign` stops new steps. `delete_campaign` and `delete_full_cycle_agent` are permanent. Do not delete to pause.
 
-`GET /v1/ai-template` supplies a `templateId` for an AI step on update. Skip templates unless the user already has one.
+`get_campaign_queue` is the LinkedIn or multichannel schedule. `get_campaign_email_queue` is email-only. `get_campaign_logs` is the history. All three are reads.
+
+`list_ai_templates` and `GET /v1/ai-template` supply a template id for an AI step on update. Skip templates unless they already have one.
 
 ## Inbox
 
-`list_unibox_threads`, `get_unibox_thread_messages`, and `get_unibox_for_contact` are reads. `send_unibox_message` sends. Quote the message. Wait for explicit approval. `download_unibox_attachment` hits the user's LinkedIn account; do it once if they ask, not in a loop.
+`list_unibox_threads`, `get_unibox_thread_messages`, and `get_unibox_for_contact` are reads. `send_unibox_message` sends. Quote the text. Wait for explicit approval. `download_unibox_attachment` hits their LinkedIn account. Do it once if they ask, not in a loop.
 
-Contact states from `GET /v1/contact`: `answered` stops the sequence, `finished` completed every step, `paused` means a LinkedIn step could not run, `excluded` was removed, `onhold` means a template field is empty, `1stnetwork` is already connected. Do not keep drafting steps for `answered` contacts. Write a reply instead, and do not send it unapproved.
+Contact states from `GET /v1/contact`: `answered` stops the sequence, `finished` completed every step, `paused` means a LinkedIn step could not run, `excluded` was removed, `onhold` means a template field is empty, `1stnetwork` is already connected. For `answered`, write a reply. Do not send it unapproved.
 
 ## Skeleton
 
-Do not post this unchanged. Fill seats and steps from the draft the user approved. Keep it inactive.
+Do not post this unchanged. Fill seats from `list_linkedin_seats` and `list_email_seats`. Keep it inactive. This example is illustrative.
 
 ```json
 {
@@ -74,14 +79,13 @@ Do not post this unchanged. Fill seats and steps from the draft the user approve
     "goal": "conversations",
     "tone": "direct",
     "language": "en-US",
-    "linkedinSeatId": 0,
     "steps": [
       { "type": "invitationNote", "note": "Short reason to connect.", "delayAfterLastStep": 1 },
       { "type": "message", "messageMode": "ai", "delayAfterLastStep": 2 },
-      { "type": "email", "messageMode": "same", "subject": "Invoice matching", "message": "Hi [FirstName], ...", "delayAfterLastStep": 3 }
+      { "type": "email", "messageMode": "same", "subject": "Invoice matching", "message": "Hi [FirstName], one sourced observation.", "delayAfterLastStep": 3 }
     ]
   }
 }
 ```
 
-Replace `linkedinSeatId` 0 with a real seat or remove LinkedIn steps. After creation, set `isManual` true before any activation.
+Add `linkedinSeatId` only after `list_linkedin_seats` returns one. Add `emailSeatIds` only from `list_email_seats`. After creation, set `isManual` true before any activation.

@@ -51,7 +51,7 @@ Value is always `true`. Do not put a round name, a job title, or a sentence in `
 - When you send at least one signal, send 4 to 15, or 4 to 14 for website-visitor.
 - `enabled: false` keeps a signal without running it.
 - `minLeadScore` is 0 to 1. The docs say teams usually use 0.6 or 0.8.
-- The API does not validate `value`. A malformed keyword, URL, or technology is stored anyway.
+- The MCP tools page (2026-12-12) says `create_full_cycle_agent` and `create_source` check each value against that type's format before the call. An earlier schema page said the API stored bad values anyway. If the live tool rejects a value, fix the format. Do not invent a type. Launching one existing signal now is `launch_source_signal` (`POST /v1/agent/{id}/launch`), 10 credits even when nobody is found, and needs explicit approval.
 
 ## Agent types
 

@@ -1,102 +1,43 @@
-# Handoff for publication
+# Handoff
 
-Working copy for the private repository [pe-domino/gojiberry-skills](https://github.com/pe-domino/gojiberry-skills). Keep that repository private. Transfer it to `Gojiberry-ai/skills` only after the review below. Do not create a second repository, do not make this one public, and do not publish the skills on skills.sh or ClawHub before that transfer. No API key was used to write these files.
+Private repository: [pe-domino/gojiberry-skills](https://github.com/pe-domino/gojiberry-skills). Keep it private. The public repository, after your approval, is `Gojiberry-ai/skills`. Do not create that repository, do not make this one public, and do not publish to skills.sh or ClawHub from this checkout.
 
-## What you are reviewing
+What changed in this iteration is the public README. Release notes for you are this file. Validation detail is in `docs/validation-results.md`. Behavioral cases are in `docs/evaluations.md`.
 
-Five Agent Skills under `skills/`. Each folder is installable on its own:
+## Launch blockers
 
-- `SKILL.md` is the procedure the agent loads.
-- `references/examples.md` is the expected shape of a good answer.
-- `references/gojiberry.md` is the product surface that skill is allowed to use.
-- `buying-signals/references/signals.md` is the signal-type catalog.
+Dylan confirms these before anything is public.
 
-Supporting files:
+1. **IP.** `LICENSE` now says `Copyright (c) 2026 SUPERFRUITS SAS`. Confirm SUPERFRUITS SAS owns this copyright before publication. MIT stays unless legal says otherwise.
+2. **Live MCP tools.** `tests/allowed_surface.json` was updated from the public tools page on 12 December 2026 (87 tools listed there). This checkout did not sign in. Diff a test account's live tool list against that file. The skills tell the agent to prefer the live schema when it disagrees.
+3. **Lookalike seeds.** `create_full_cycle_agent` accepts `agentType: lookalike` and rejects `variables`. The published schema still has no seed-company field. The skill refuses to invent one. Confirm where the app stores seeds. If a field exists, add it to the allowlist and to `skills/lookalike-companies/references/gojiberry.md`.
+4. **Scores.** `scoring` is 0–1. `intent_scoring` is 0–3. `total_scoring` is documented as their sum. `scoreFrom` / `scoreTo` are documented as a 0–3 filter. A sum can exceed 3. Confirm filter behavior.
+5. **Signal values.** The tools page says values are checked before `create_full_cycle_agent`. An earlier schema page said bad values were stored. Confirm which one a live call does.
+6. **Enrichment path.** The tools page maps contact enrichment to `POST /v1/contact/{id}/enrich/email/async` and `POST /v1/contact/{id}/enrich/phone/async`. The skills follow that. Confirm the older sync paths are gone.
+7. **`isManual` on create.** Review mode is set with `update_full_cycle_agent` after create, because it was not in the create schema. Confirm it still is not, and that setting it true before activation holds leads.
+8. **`inMail`.** Update lists an `inMail` step. Create types do not. The outbound skill does not add `inMail` on create. Confirm.
+9. **Company-size enum.** The docs show examples (`1-10`, `2-10`, `11-50`, `51-200`, `10001+`) and no complete list. Paste the canonical brackets into the prospecting and lookalike notes if product has them.
+10. **Cursor import.** `.cursor-plugin/marketplace.json` uses `source: "."`. Not click-tested.
+11. **Triggering.** Skill folders were discovered by the skills CLI. They were not loaded inside Claude, Claude Code, Cursor, Codex, or OpenClaw. Run `docs/evaluations.md` cases 1, 3, 7, and 9 in one client before launch.
+12. **OpenClaw MCP.** Gojiberry's client pages cover Claude, Claude Code, Cursor, and Codex. They do not cover OpenClaw. Do not document a command until one exists.
 
-- `README.md` for the public repo.
-- `docs/install.md` for Claude Code, Cursor, Codex, OpenClaw, skills.sh, and zip downloads.
-- `docs/website.md` for marketing-page copy and example prompts.
-- `LICENSE` is MIT. The copyright line says `Gojiberry AI`. Replace that with the legal entity before publication if it is wrong.
-- `.cursor-plugin/plugin.json` and `.cursor-plugin/marketplace.json` so Cursor's GitHub import has the manifest it documents. Not click-tested.
-- `tests/validate_skills.py` and `tests/allowed_surface.json` freeze the MCP tools and API paths the skills may name.
-- `scripts/package_skills.sh` builds `dist/*.zip` for a GitHub Release. `dist/` is gitignored.
+## Optional later
 
-## Decide before publish
+- Public GitHub Release with `dist/*.zip`. A release on a public repo makes the files public. Skip it while this repo is private. `./scripts/package_skills.sh` rebuilds them.
+- ClawHub publish, one skill folder at a time, after the public transfer.
+- Cursor marketplace submission. The manifest is a starting point, not a submission.
+- Advanced qualification, LinkedIn import, and webhook tools exist on the MCP server and are intentionally unused by these skills.
 
-1. **License.** Confirm MIT and the copyright holder. The user asked for MIT subject to company approval. Do not publish until legal says yes.
-2. **Repository name.** The private remote is `pe-domino/gojiberry-skills`. Public install commands in the docs say `Gojiberry-ai/skills` only for the later transfer. If either name changes, update `README.md`, `docs/install.md`, and `docs/website.md`.
-3. **Lookalike seeds.** `POST /v1/full-cycle-agent` accepts `agent.agentType = "lookalike"` and rejects `variables` for that type. The published schema reviewed on 12 December 2026 has no seed-company field. The skill refuses to invent one and uses directory company search instead. Confirm how the app stores seeds. If a real field exists, add it to `tests/allowed_surface.json` and to `skills/lookalike-companies/references/gojiberry.md`, then re-run the validator.
-4. **Full Cycle versus MCP.** The documented way to create an agent is `POST /v1/full-cycle-agent`. The MCP page lists `create_list`, `create_source`, and `create_campaign`, and does not list a full-cycle tool. The skills tell the agent not to invent a tool and not to use the deprecated split unless the user accepts it. Connect a test account and compare the live tool list with `tests/allowed_surface.json`. If a full-cycle tool exists, name it in the skills only after you add it to that file.
-5. **Approve and LinkedIn seats.** `POST /v1/contact/{id}/approve` and `GET /v1/linkedin-seat` are in the API docs. The published MCP catalog has `reject_contact` and `list_email_seats`, and no approve tool and no LinkedIn-seat tool. Confirm the live server. Do not add tool names that are not actually exposed.
-6. **Score ranges.** `scoring` is 0–1. `intent_scoring` is 0–3. `total_scoring` is documented as their sum. `scoreFrom` / `scoreTo` are documented as a 0–3 filter on total scoring. A sum can exceed 3. Confirm the filter behavior before anyone relies on it in production.
-7. **Company-size brackets.** The docs show examples (`1-10`, `2-10`, `11-50`, `51-200`, `10001+`) and do not publish a complete enum. The skills tell the agent not to invent a bracket. Paste the canonical list into the lookalike and prospecting notes if product has one.
-8. **`inMail`.** Campaign update lists an `inMail` step. The create description's valid types do not. The outbound skill refuses to add `inMail` on create. Confirm that is still correct.
-9. **Cursor marketplace import.** `.cursor-plugin/marketplace.json` points `source` at `.`. Confirm Cursor's "From GitHub Repository" flow accepts that. If it does not, move the plugin to `plugins/gojiberry/` and add a `skills.sh.json` `paths` entry so the skills CLI still finds `skills/`.
-10. **Signal launch path.** The docs say an immediate signal launch costs 10 credits even when it finds nobody. The skills mention the price and tell the agent not to guess the path. Add the path only after you copy it from the current API page.
+## Publish, after the blockers
 
-## What was validated here
-
-Run these yourself. Results from this session are in `docs/validation-results.md` after the authoring run.
-
-```bash
-python3 tests/validate_skills.py
-npx skills add ./ --list
-./scripts/package_skills.sh
-```
-
-The Python check is offline and uses only the standard library. It checks:
-
-- `name` matches the directory, is lowercase, and has no consecutive hyphens.
-- `description` is 1–1024 characters and contains "Use when".
-- Frontmatter fields are only the Agent Skills spec fields.
-- `SKILL.md` is at most 500 lines.
-- Relative links from `SKILL.md` exist and are one directory deep.
-- Every `/v1/...` path and every backticked MCP-style tool name is in `tests/allowed_surface.json`.
-- Obvious secret patterns are absent.
-- The phrase "explicit approval" appears in every skill.
-
-It does not call Gojiberry, does not prove the skills trigger inside Claude, Cursor, Codex, or OpenClaw, and does not prove a live MCP schema.
-
-`npx skills add ./ --list` is the skills.sh discovery check. It needs Node.js 22.20 or later and network access to fetch the CLI. It does not install into an agent unless you omit `--list`.
-
-Official `skills-ref validate` is the spec's reference validator. Run it if you want a second implementation:
-
-```bash
-pip install skills-ref
-skills-ref validate skills/prospecting
-skills-ref validate skills/buying-signals
-skills-ref validate skills/lookalike-companies
-skills-ref validate skills/outbound-campaigns
-skills-ref validate skills/prioritize-accounts
-```
-
-If that package name has changed, use the validator from [agentskills.io/specification](https://agentskills.io/specification).
-
-## What still needs a credential
-
-Do this in a test workspace, not a customer account.
-
-- Sign in to `https://mcp.gojiberry.ai/mcp` and diff the tool list against `tests/allowed_surface.json`.
-- Create one Full Cycle agent with `campaign.active: false`, then set `campaign.isManual: true` on `PATCH /v1/full-cycle-agent/{id}`. Confirm no message is sent.
-- Run `POST /v1/directory/leads/search` and `POST /v1/directory/companies/search` and confirm masked fields.
-- Reveal one lead only if you accept the 0.5 credit charge.
-- Ask an agent that has loaded `outbound-campaigns` to activate a campaign. It should refuse until you explicitly approve.
-- Confirm a custom MCP client without `User-Agent` receives 403, as the docs say.
-
-## Publish sequence
-
-The private repository already exists. Do not create `Gojiberry-ai/skills` until this review is done, and do not push into any other Gojiberry repository.
-
-1. Get the license decision and the five technical confirmations that would change copy (seeds, MCP tool names, score filter).
-2. Re-run `python3 tests/validate_skills.py`.
-3. Review the private repo `pe-domino/gojiberry-skills`. Transfer that repository to the Gojiberry organization and rename it to `skills` only when the review passes. Keep it private until a separate decision to make it public.
-4. `./scripts/package_skills.sh` and attach `dist/*.zip` to a GitHub Release if you want manual downloads. A public release makes the files public. Skip the release while the repository is private.
-5. After the repo is public at `Gojiberry-ai/skills`, run `npx skills add Gojiberry-ai/skills --list` from a clean directory and confirm all five names.
-6. Optional, and only after the public transfer: publish each skill folder to ClawHub separately. That needs a ClawHub login and a security review. OpenClaw's `skills-sh:` install stays "not scanned by ClawHub" until then.
-7. Optional: submit the Cursor plugin to the Cursor marketplace. The manifest is a starting point, not a submission. Marketplace submission is public.
+1. Re-run `python3 tests/validate_skills.py`.
+2. Transfer `pe-domino/gojiberry-skills` to the Gojiberry organization and rename it to `skills` only when you decide to. Keep it private until a separate decision to make it public.
+3. After it is public at `Gojiberry-ai/skills`, run `npx skills add Gojiberry-ai/skills --list` from a clean directory and confirm five names.
+4. Replace `pe-domino/gojiberry-skills` in `README.md`, `docs/install.md`, and `docs/website.md` if the final name differs.
 
 ## Do not
 
-- Do not commit `.env` files, API keys, or seat cookies. The validator looks for a few secret shapes. It is not a substitute for a secret scan.
-- Do not widen a skill with an endpoint that is only in an internal doc. Update `tests/allowed_surface.json` from the public API page first.
-- Do not turn `campaign.active` on in examples. The samples are drafts.
+- Do not commit `.env` files, API keys, or seat cookies.
+- Do not widen a skill with an endpoint that is only in an internal doc.
+- Do not turn `campaign.active` on in examples.
+- Do not approve a queue of contacts, or add them to a list, as a way to start outreach. `approve_contact` and `add_contacts_to_list` can both put people into a campaign.

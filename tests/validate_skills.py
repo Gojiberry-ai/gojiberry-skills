@@ -25,7 +25,16 @@ ALLOWED_FRONTMATTER = {
     "allowed-tools",
 }
 PATH_RE = re.compile(r"/v1/[A-Za-z0-9_./{}-]+")
-TOOL_RE = re.compile(r"`((?:list|get|create|update|delete|search|reveal|send|activate|pause|enrich|add|remove|reject|unreject|impersonate|download)_[a-z0-9_]+)`")
+TOOL_RE = re.compile(
+    r"`((?:list|get|create|update|delete|search|reveal|send|activate|pause|enrich|add|remove|reject|unreject|impersonate|download|find|launch|approve)_[a-z0-9_]+)`"
+)
+REQUIRED_PHRASES = {
+    "prospecting": ["verified", "assumption", "explicit approval"],
+    "buying-signals": ["in market now", "what to monitor", "continuous monitoring", "explicit approval"],
+    "lookalike-companies": ["only purchased", "seedCompanies", "explicit approval"],
+    "outbound-campaigns": ["list_linkedin_seats", "list_email_seats", "campaign.active", "explicit approval"],
+    "prioritize-accounts": ["next action", "no prior briefing", "unless the host", "explicit approval"],
+}
 SECRET_RE = re.compile(
     r"(sk_live_[A-Za-z0-9]+|sk_test_[A-Za-z0-9]+|AKIA[0-9A-Z]{16}|-----BEGIN |api[_-]?key\s*[:=]\s*['\"][A-Za-z0-9_\-]{16,})",
     re.IGNORECASE,
@@ -146,6 +155,9 @@ def check_skill(skill_dir: Path, surface: dict, errors: list[str]) -> None:
         fail(errors, f"{label}: SKILL.md is {file_lines} lines; keep it at or under 500")
     if "explicit approval" not in text.lower():
         fail(errors, f"{label}: SKILL.md must require explicit approval before sending or spending credits")
+    for phrase in REQUIRED_PHRASES.get(label, []):
+        if phrase not in text:
+            fail(errors, f"{label}: SKILL.md is missing required phrase {phrase!r}")
     if SECRET_RE.search(text):
         fail(errors, f"{label}: possible secret in SKILL.md")
 
