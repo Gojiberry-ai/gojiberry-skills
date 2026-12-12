@@ -1,0 +1,11 @@
+{
+  "name": "gojiberry",
+  "displayName": "Gojiberry Sales Skills",
+  "description": "Sales skills for finding B2B customers, reading buying signals, building lookalike companies, designing outbound campaigns, and ranking accounts.",
+  "version": "1.0.0",
+  "author": {
+    "name": "Gojiberry"
+  },
+  "license": "MIT",
+  "keywords": ["sales", "prospecting", "outbound", "buying-signals", "gojiberry"]
+}

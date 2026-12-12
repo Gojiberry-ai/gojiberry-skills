@@ -1,0 +1,16 @@
+{
+  "name": "gojiberry",
+  "owner": {
+    "name": "Gojiberry"
+  },
+  "metadata": {
+    "description": "Official Gojiberry sales skills for AI agents."
+  },
+  "plugins": [
+    {
+      "name": "gojiberry",
+      "source": ".",
+      "description": "Prospecting, buying signals, lookalike companies, outbound campaigns, and account prioritization."
+    }
+  ]
+}
