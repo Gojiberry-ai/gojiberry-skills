@@ -1,16 +1,16 @@
 ---
 name: prospecting
-description: Find qualified B2B companies and the buyers at them, with evidence and a reason to talk. Use when the user wants customers, leads, an ICP, target accounts, buyer titles, or people to contact, including "find me customers", "who should we sell to", "build a prospect list", "who buys this", and "draft my ICP". Returns actual prospects when they ask for people, not only a plan. Uses the website, notes, CRM, and connected tools before asking. Does not send outreach or spend credits without explicit approval.
+description: Find companies, the people at them, and a work email when they ask for one. Use when the user wants customers, leads, an ICP, a company search, a contact search, or contact enrichment, including "find me customers", "who should we sell to", "find 50 HR tech companies in the US and the work email of their VP of Sales", "find SaaS companies in London and their CEO", and "find Shopify brands and their Head of Marketing". A direct search runs immediately, without an ICP interview. Returns company, website, contact name, title, LinkedIn URL, and work email when requested and available. Does not invent contact details or spend credits without explicit approval.
 license: MIT
 compatibility: Works without a Gojiberry account. Optional Gojiberry MCP at https://mcp.gojiberry.ai/mcp.
 metadata:
   author: Gojiberry
-  version: "1.1.0"
+  version: "1.2.0"
 ---
 
 # Prospecting
 
-Deliver the people. A finished run is a short list of companies and buyers the user can act on, each with a sourced reason. An ICP or a search plan is included only to explain the list. If they asked for prospects, do not stop at the plan.
+Deliver the people. If they named the companies and the title, the finished run is that table. Otherwise it is a short list of companies and buyers, and an ICP is included only to explain the list. If they asked for prospects, do not stop at the plan.
 
 Use public pages, the conversation, files they attached, a CRM they authorized, and any connected tools before you ask a question. Ask only when the missing fact would change who is on the list. Otherwise pick the most likely reading, label it an assumption, and proceed.
 
@@ -20,8 +20,9 @@ Read [references/gojiberry.md](references/gojiberry.md) before any Gojiberry cal
 
 - "Find customers for this product."
 - "Who should we sell to?"
-- "Build a prospect list."
-- "Which titles buy this, and at which companies?"
+- "Find 50 HR tech companies in the US and get the work email of their VP of Sales."
+- "Find 20 SaaS companies in London with more than 50 employees and identify their CEO."
+- "Find 100 Shopify brands and their Head of Marketing."
 
 ## Hand off
 
@@ -30,7 +31,23 @@ Read [references/gojiberry.md](references/gojiberry.md) before any Gojiberry cal
 - They want companies like their best customers: `lookalike-companies`, then return here for the buyers.
 - They want messages or a live sequence: `outbound-campaigns`.
 
+## Direct search
+
+If they already named the companies and the person, search now. Do not ask for an ICP, the offer, or a causal condition. Company search, contact search, and contact enrichment are this path. The three prompts above are enough to start.
+
+Use their count, place, size, and title. On Gojiberry, map a size such as "more than 50 employees" onto brackets the docs already list, name them, and say if those examples do not cover the full range. Do not invent a bracket. A platform they named, such as Shopify, is a filter they asked for. Use `technologiesUsed` only with a slug the directory already accepts.
+
+Return a company only when a page or a tool result named it. If you cannot reach their number, return the sourced rows and the shortfall. Do not pad.
+
+| Company | Website | Contact | Title | LinkedIn | Work email |
+
+Fill a cell only when that value was in a source. Otherwise write `unknown`. Never invent a company, a person, a LinkedIn URL, or a work email.
+
+A free Gojiberry preview does not include website, LinkedIn, or work email. Those fields need a reveal (0.5 credit each) and, for email, enrichment (1 credit when an address is found, free on a miss). Show the count and wait for explicit approval before `reveal_leads`, `reveal_companies`, `enrich_contact_email`, or `find_email_by_linkedin_url`. Asking for the email approves the search. It does not approve the credit spend.
+
 ## How to find them
+
+When they did not name the search, define who to look for and then return people. Do not stop at the definition.
 
 1. Restate the offer in one sentence a buyer would recognize. Take it from their site or notes when they did not type it.
 2. Name the causal condition: the fact that must be true for the product to work. "Closes the books across more than one entity" is causal. "B2B SaaS" is only a label.
@@ -62,7 +79,7 @@ Who was excluded, and the one change that would add them.
 What was read. What is unknown.
 ```
 
-Status is `verified` or `assumption`. The first angle is one sentence they could say, not a finished email. Shape and an illustrative sample: [references/examples.md](references/examples.md).
+Status is `verified` or `assumption`. The first angle is one sentence they could say, not a finished email. A direct search uses the company, website, contact, title, LinkedIn, and work email columns instead of this table. Shape and illustrative samples: [references/examples.md](references/examples.md).
 
 ## Work with the other skills
 

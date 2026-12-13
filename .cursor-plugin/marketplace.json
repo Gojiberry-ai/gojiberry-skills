@@ -4,7 +4,7 @@
     "name": "Gojiberry"
   },
   "metadata": {
-    "description": "Official Gojiberry sales skills for AI agents."
+    "description": "Gojiberry Sales Skills. Open-source sales skills for AI agents."
   },
   "plugins": [
     {

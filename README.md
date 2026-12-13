@@ -1,6 +1,6 @@
-# Customer acquisition skills for AI agents
+# Open-source sales skills for AI agents
 
-Install five skills and your agent finds buyers, reads buying signals, expands from your best customers, ranks who to contact today, and drafts the outreach. The skills are useful with public information and your own notes. Connect [Gojiberry](https://gojiberry.ai/) when you want the directory, continuous signal monitoring, or sending from your own LinkedIn and email accounts.
+Gojiberry Sales Skills is a five-skill library. Install it and your agent finds buyers, reads buying signals, expands from your best customers, ranks who to contact today, and drafts the outreach. The skills are useful with public information and your own notes. Connect [Gojiberry](https://gojiberry.ai/) when you want the directory, continuous signal monitoring, or sending from your own LinkedIn and email accounts.
 
 They follow the [Agent Skills](https://agentskills.io/specification) format. Nothing is sent, and no credits are spent, unless you approve that action.
 
@@ -43,6 +43,9 @@ Paths for Claude, Claude Code, Cursor, Codex, and OpenClaw, plus a copy-paste op
 ## Try these
 
 - Find 10 manufacturers in France who still match supplier invoices by hand, and name the finance person. Show evidence. Do not invent emails.
+- Find 50 HR tech companies in the US and get the work email of their VP of Sales.
+- Find 20 SaaS companies in London with more than 50 employees and identify their CEO.
+- Find 100 Shopify brands and their Head of Marketing.
 - Who is in market for this offer right now? I want the companies, not a strategy.
 - Here are our best customers and two who churned. Find companies like the ones who got value.
 - Write a three-step LinkedIn sequence for those buyers. Do not send it.

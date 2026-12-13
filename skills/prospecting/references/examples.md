@@ -33,3 +33,25 @@ Pages actually opened, listed with dates. Fields not on those pages stay unknown
 ```
 
 A connected Gojiberry run adds a masked `search_leads` preview and stops before `reveal_leads` unless they approve the count. It does not create a campaign.
+
+## Direct search
+
+These prompts are complete. Do not ask for an ICP, an offer, or a causal condition.
+
+- Find 50 HR tech companies in the US and get the work email of their VP of Sales.
+- Find 20 SaaS companies in London with more than 50 employees and identify their CEO.
+- Find 100 Shopify brands and their Head of Marketing.
+
+Illustrative shape for the first prompt. The row is fictional. Do not present it as research, and do not copy the unknown cells into a real answer as if they were looked up.
+
+```markdown
+| Company | Website | Contact | Title | LinkedIn | Work email |
+| --- | --- | --- | --- | --- | --- |
+| Example HR | example-hr.invalid | Unknown | VP of Sales | unknown | unknown |
+
+49 more rows only if a source named them. Work email stays unknown until a source contains it.
+Reveal 50 leads: 0.5 credit each. Email enrichment: 1 credit when found, free on a miss.
+Waiting for explicit approval before reveal or enrichment.
+```
+
+Use their count. Say how many sourced rows you actually have. Map "more than 50 employees" to documented company-size brackets, name them, and say if those examples leave a gap. For Shopify, use `technologiesUsed` only with a slug the directory accepts. Never invent a LinkedIn URL or a work email to fill the quota.

@@ -16,7 +16,9 @@ npx skills add Gojiberry-ai/skills --skill <slug>
 
 Until that transfer, reviewers with access use `pe-domino/gojiberry-skills` in place of `Gojiberry-ai/skills`. Node.js 22.20 or later. Connection is optional: https://mcp.gojiberry.ai/mcp and https://dev.gojiberry.ai/mcp-server.
 
-Headline: Customer acquisition skills for AI agents.
+Library: Gojiberry Sales Skills
+
+Headline: Open-source sales skills for AI agents.
 
 Subhead: Find buyers, catch buying signals, expand from your best customers, decide who to contact today, and draft the outreach. Your agent does the work. You approve anything that sends or spends credits.
 
@@ -26,15 +28,17 @@ Subhead: Find buyers, catch buying signals, expand from your best customers, dec
 
 **Summary:** Qualified companies and the people to contact.
 
-**Description:** Turn an offer into a short list of accounts and buyers. Each row says why they fit, whether that reason was verified, and the first thing to say. The skill uses your site, notes, and CRM before it asks a question. Connect Gojiberry when you want a free directory preview. Revealing a lead costs 0.5 credit and waits for your approval.
+**Description:** Turn an offer into a short list of accounts and buyers, or run a company, contact, or email search the user already specified. A request that names the companies and the title does not wait for an ICP. Each row can include company, website, contact name, job title, LinkedIn URL, and work email when those values are actually available. Missing details stay unknown. Connect Gojiberry when you want a free directory preview. Revealing a lead costs 0.5 credit, and a found email costs 1. Both wait for approval.
 
 **Example prompts:**
 
 - Find 10 manufacturers in France and Germany who still match supplier invoices by hand, and name the finance person.
 - Here is our website. Who should we sell to, and who should we skip?
-- Build a prospect list for heads of sales at B2B companies with 50 to 200 employees. Show evidence. Do not invent emails.
+- Find 50 HR tech companies in the US and get the work email of their VP of Sales.
+- Find 20 SaaS companies in London with more than 50 employees and identify their CEO.
+- Find 100 Shopify brands and their Head of Marketing.
 
-**Expected output:** A prospect table with account, person, why they fit, evidence, verified or assumption, and a one-sentence angle. Not a research plan by itself.
+**Expected output:** For a direct search, a table of company, website, contact, title, LinkedIn, and work email. Unknown cells stay unknown, and enrichment waits for an explicit credit approval. For an open-ended request, a prospect table with why they fit, evidence, verified or assumption, and a one-sentence angle. Not a research plan by itself.
 
 ## Buying signals
 

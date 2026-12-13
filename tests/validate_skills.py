@@ -29,7 +29,7 @@ TOOL_RE = re.compile(
     r"`((?:list|get|create|update|delete|search|reveal|send|activate|pause|enrich|add|remove|reject|unreject|impersonate|download|find|launch|approve)_[a-z0-9_]+)`"
 )
 REQUIRED_PHRASES = {
-    "prospecting": ["verified", "assumption", "explicit approval"],
+    "prospecting": ["verified", "assumption", "without an ICP", "explicit approval"],
     "buying-signals": ["in market now", "what to monitor", "continuous monitoring", "explicit approval"],
     "lookalike-companies": ["only purchased", "seedCompanies", "explicit approval"],
     "outbound-campaigns": ["list_linkedin_seats", "list_email_seats", "campaign.active", "explicit approval"],
