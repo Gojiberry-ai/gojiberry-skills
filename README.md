@@ -20,22 +20,14 @@ They also run as one motion: understand the offer, find buyers, check timing, ra
 
 The [skills CLI](https://github.com/vercel-labs/skills) needs Node.js 22.20 or later.
 
-After this repository is public at `Gojiberry-ai/skills`:
-
 ```bash
-npx skills add Gojiberry-ai/skills
-```
-
-This private repository, for someone who already has access:
-
-```bash
-npx skills add pe-domino/gojiberry-skills
+npx skills add Gojiberry-ai/gojiberry-skills
 ```
 
 One skill:
 
 ```bash
-npx skills add pe-domino/gojiberry-skills --skill buying-signals
+npx skills add Gojiberry-ai/gojiberry-skills --skill buying-signals
 ```
 
 Paths for Claude, Claude Code, Cursor, Codex, and OpenClaw, plus a copy-paste option when the client has no installer, are in [docs/install.md](docs/install.md). Page copy is in [docs/website.md](docs/website.md).
@@ -74,11 +66,15 @@ codex mcp add gojiberry --url https://mcp.gojiberry.ai/mcp
 
 Claude (claude.ai, Desktop, and mobile) uses a custom connector named `Gojiberry` with that URL: [Connect Claude](https://dev.gojiberry.ai/mcp/clients/claude). Cursor uses [mcp.json or Settings → MCP](https://dev.gojiberry.ai/mcp/clients/cursor). Sign in when asked. Do not paste an API key into a skill file.
 
-OpenClaw has no Gojiberry client page as of 12 December 2026. Do not assume a vendor command exists.
+OpenClaw has no Gojiberry client page as of 14 December 2026. Do not assume a vendor command exists.
 
 ## Safety
 
-Directory search is free and masked. Revealing a lead or a company costs 0.5 credit. A found email costs 1. A found phone costs 10. A miss is free. Launching one signal now costs 10 credits even when it finds nobody. New campaigns are created paused. Adding a contact to a list enrolls them in that list's campaign, so the skills do not save people unless you approve it.
+Directory search is free and masked. Revealing a lead costs 0.5 credit and includes the lead's company. Revealing a company on its own also costs 0.5. A found email costs 1. A found phone costs 10. A miss is free. Launching one signal now costs 10 credits even when it finds nobody. A website-visitor agent uses about 4 credits per company it identifies, up to the cap you set.
+
+Gojiberry campaigns start active by default. The skills always create them paused and ask before activating one. Adding a contact to a list enrolls them in that list's campaign, and a new contact can trigger your workspace's automatic email and phone enrichment, so the skills do not save people unless you approve it.
+
+The product facts in the skills (company-size brackets, signal formats, credit costs, defaults) were checked against Gojiberry's MCP server and API code on 14 December 2026. `python3 tests/validate_skills.py` keeps the tool names, API paths, and agent company-size values to that reviewed surface.
 
 ## Develop
 

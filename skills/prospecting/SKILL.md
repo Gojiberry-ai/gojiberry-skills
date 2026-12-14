@@ -5,7 +5,7 @@ license: MIT
 compatibility: Works without a Gojiberry account. Optional Gojiberry MCP at https://mcp.gojiberry.ai/mcp.
 metadata:
   author: Gojiberry
-  version: "1.2.0"
+  version: "1.3.0"
 ---
 
 # Prospecting
@@ -35,7 +35,7 @@ Read [references/gojiberry.md](references/gojiberry.md) before any Gojiberry cal
 
 If they already named the companies and the person, search now. Do not ask for an ICP, the offer, or a causal condition. Company search, contact search, and contact enrichment are this path. The three prompts above are enough to start.
 
-Use their count, place, size, and title. On Gojiberry, map a size such as "more than 50 employees" onto brackets the docs already list, name them, and say if those examples do not cover the full range. Do not invent a bracket. A platform they named, such as Shopify, is a filter they asked for. Use `technologiesUsed` only with a slug the directory already accepts.
+Use their count, place, size, and title. Gojiberry's company sizes are eight headcount brackets: `2-10` (shown as 1-10 in the app), `11-50`, `51-200`, `201-500`, `501-1000`, `1001-5000`, `5001-10000`, and `10001+`. "More than 50 employees" is every bracket from `51-200` up, or `51+` in a directory search. Name the brackets you used. A platform they named, such as Shopify, is a filter they asked for: `technologiesUsed: "shopify"` on a company search.
 
 Return a company only when a page or a tool result named it. If you cannot reach their number, return the sourced rows and the shortfall. Do not pad.
 
@@ -43,7 +43,7 @@ Return a company only when a page or a tool result named it. If you cannot reach
 
 Fill a cell only when that value was in a source. Otherwise write `unknown`. Never invent a company, a person, a LinkedIn URL, or a work email.
 
-A free Gojiberry preview does not include website, LinkedIn, or work email. Those fields need a reveal (0.5 credit each) and, for email, enrichment (1 credit when an address is found, free on a miss). Show the count and wait for explicit approval before `reveal_leads`, `reveal_companies`, `enrich_contact_email`, or `find_email_by_linkedin_url`. Asking for the email approves the search. It does not approve the credit spend.
+A free Gojiberry preview shows a lead's first name and title, not the last name, company, website, LinkedIn, or work email. Revealing a lead (0.5 credit) returns the person and their company together. A work email is a separate lookup: 1 credit when an address is found, free on a miss. When the search has to start from companies (a technology, SaaS only), the company preview has no name to search people with, so each company is revealed first (0.5 credit) and the price per row doubles. Quote that total, then wait for explicit approval before `reveal_leads`, `reveal_companies`, `enrich_contact_email`, or `find_email_by_linkedin_url`. Asking for the email approves the search. It does not approve the credit spend. The search recipes are in [references/gojiberry.md](references/gojiberry.md).
 
 ## How to find them
 
@@ -89,7 +89,7 @@ If they want the whole motion, do not stop for a checkpoint. Find the buyers, pa
 
 The list above stands without an account. Mention connecting only when a directory search or a maintained list would materially improve this answer. One sentence, the benefit, and the link for their agent from [references/gojiberry.md](references/gojiberry.md).
 
-When Gojiberry is connected, search is free and masked. Show the preview. Wait for explicit approval before revealing (0.5 credit each) or enriching. Do not pass a `listId` on reveal, and do not call `add_contacts_to_list` or `create_contact`, unless they explicitly approve saving those people. Adding someone to a list enrolls them in that list's campaign. Do not create a campaign here.
+When Gojiberry is connected, search is free and masked. Show the preview, and say how many rows are already in their contacts (`alreadyInContacts`): leave those out of the reveal. Wait for explicit approval before revealing (0.5 credit each) or enriching. Do not pass a `listId` on reveal, and do not call `add_contacts_to_list` or `create_contact`, unless they explicitly approve saving those people. Adding someone to a list enrolls them in that list's campaign, and a new contact can trigger the workspace's automatic email and phone enrichment, which spends credits. Do not create a campaign here.
 
 ## Approval
 

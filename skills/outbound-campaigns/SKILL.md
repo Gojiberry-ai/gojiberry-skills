@@ -5,7 +5,7 @@ license: MIT
 compatibility: Works without a Gojiberry account. Optional Gojiberry MCP at https://mcp.gojiberry.ai/mcp.
 metadata:
   author: Gojiberry
-  version: "1.1.0"
+  version: "1.2.0"
 ---
 
 # Outbound campaigns
@@ -79,7 +79,8 @@ When connected:
 
 - Call `list_linkedin_seats` before any LinkedIn step and `list_email_seats` before any email step. If the seat is missing or disconnected, say which channel cannot send. Do not guess an id.
 - Create with `create_full_cycle_agent` and `campaign.active: false`. Active defaults to true and starts daily sending.
-- Set `campaign.isManual: true` with `update_full_cycle_agent` before any activation. It was not in the create schema reviewed on 2026-12-12. Turning it off lets waiting leads be contacted without review.
+- Set `campaign.isManual: true` with `update_full_cycle_agent` before any activation. Create does not take it, and it defaults to false. Turning it off lets waiting leads be contacted without review.
+- Agent targeting takes exact values: `targetCompanySizes` only from the eight brackets in [references/gojiberry.md](references/gojiberry.md). An agent with no signals stops sourcing after its first top-up.
 - Do not use `create_campaign` or `create_source` for a new agent unless they accept the deprecated path. A source without a campaign contacts nobody.
 - `approve_contact` lets that campaign contact the lead at its next launch. Approve only the people they name.
 - `send_unibox_message` sends a real LinkedIn message and cannot be undone.

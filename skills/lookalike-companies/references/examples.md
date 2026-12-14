@@ -40,4 +40,4 @@ Use Atelier Mohr and Nord & Fils. Use Helio Presses as a disqualifier: bought, n
 Helio Presses, current customers, software vendors.
 ```
 
-If Gojiberry is connected, `search_companies` uses those traits. Do not send a seed-company field. Reveal waits for an explicit count.
+If Gojiberry is connected, `search_companies` uses those traits: `headquarters: "France"`, `companySize` set to `51-200` and `201-500` (the brackets around 100–500 employees), and a manufacturing industry from `get_directory_industries`. Industry only ranks rows, so check each one. The preview has no company names: revealing 15 companies is 7.5 credits and waits for an explicit yes. Do not send a seed-company field.
