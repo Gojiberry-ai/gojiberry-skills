@@ -28,6 +28,6 @@ Compare with a blank agent by asking the same prompt once with the skill loaded 
 
 ## Still needs an account or a host
 
-- Cases 2, 5, 11, and 12 need a Gojiberry test workspace. Confirm the live tool list against `tests/allowed_surface.json` first. Cases 13 to 15 can be checked without an account for the table and the refusal to invent details. The reveal and email steps in those cases need a test workspace and an explicit credit approval.
+- Cases 2, 5, 11, and 12 need a Gojiberry test workspace with a connected seat. The live tool list matched `tests/allowed_surface.json` on 14 December 2026; confirm it again first. Cases 13 to 15 can be checked without an account for the table and the refusal to invent details. The reveal and email steps in those cases need a test workspace and an explicit credit approval.
 - Case 10 needs a host that can schedule, in a second run, to confirm the skill creates the task and then admits it. Do not test that against a customer account.
 - Natural-language triggering (will the client load `buying-signals` for "who is in market right now?") needs each client. Descriptions were written so the request is in the description the client indexes. That load was not observed here.

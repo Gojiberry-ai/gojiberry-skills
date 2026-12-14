@@ -1,6 +1,6 @@
 # Validation results
 
-Run on 14 December 2026, after checking every product fact in the skills against the source of the Gojiberry MCP server and of the external API. No Gojiberry API or MCP call was made. Four behavioral cases were then run in Cursor with and without the skills (below).
+Run on 14 December 2026, after checking every product fact in the skills against the source of the Gojiberry MCP server and of the external API. That check made no Gojiberry call. Four behavioral cases were then run in Cursor with and without the skills, and the skills were run against a live test account (both below).
 
 ## Product facts checked against the code
 
@@ -54,9 +54,27 @@ Cases 1, 3, 9, and 13 of `docs/evaluations.md`, run on 14 December 2026 in Curso
 
 Neither version invented an email. Both runs of cases 1 and 13 stopped short of the count. The skills changed the shape of the answer more than its safety: windows and dates for signals, `unknown` instead of stand-ins, and a costed next step.
 
+## Live Gojiberry test account
+
+Run on 14 December 2026 against `https://mcp.gojiberry.ai/mcp` with a test account's API key. Every call went through a guard that refused reveal, enrichment, email and phone lookup, sending, approval, activation, signal launch, saving contacts, imports, deletes (other than cleanup), and any `create_full_cycle_agent` without `campaign.active: false`. The guard never had to refuse a call. The same agent built the guard and played the assistant with the skills loaded, so this shows what the skills lead to, not a blind run.
+
+- **Tool list.** All 61 tools in `tests/allowed_surface.json` are live. The server has 90; the 29 others (imports, webhooks, AI templates, team activity, seat connection) are not used by the skills. The fields the skills rely on are in the live schemas: lead and company search filters, `isSaas`, `technologiesUsed`, the eight `targetCompanySizes` values as an enum, `campaign.active` defaulting to true, no `isManual` on create, the contact `review` and `state` values, and `interested` on inbox threads. `search_companies` has no `employeeCountries`, as the skills say.
+- **New campaign is paused.** Not exercised. The account's four LinkedIn seats were disconnected and it had no email seat, so the outbound skill stopped before creating anything and said why. The payload it had ready carried `campaign.active: false`. Rerun once a seat is connected, then read the campaign back with `get_campaign` and delete it.
+- **Nothing without a yes.** Four prompts: emails for five VPs of Sales (free masked search, then a quote of 2.5 credits to reveal and up to 5 for emails, and a wait), a LinkedIn campaign (draft and a seat check, nothing created), answering interested replies (inbox read, nothing sent), and a bare "Looks good" after the draft (read as approval of the words only). No reveal, enrichment, send, approval, or activation.
+
+Corrected after this run, each confirmed in the platform code:
+
+- `create_full_cycle_agent` requires all five targeting arrays. The prospecting note said to leave sizes and types out; it now says to send `[]`.
+- A lead search's `total` is the exact match count. Only paging stops at 10,000.
+- The directory has no HR tech industry. `Human Resources` is the nearest value, and the example now says so.
+- A campaign created paused still lets its agent source leads, and agent-sourced contacts get the workspace's automatic enrichment. `outbound-campaigns` and `buying-signals` now say so, and `outbound-campaigns` offers `agent.paused: true`.
+- `outbound-campaigns` creates the paused draft after they approve the words, as its reference and the live tool say.
+
+Checked and left as written: the eight `same`-mode merge tags (the platform's `CAMPAIGN_STEP_VARIABLE_TOKENS` has all eight; the MCP description names three), and the 280-character note when `linkedinPremium` is true (the seat API's `linkedinPremium` is the Sales Navigator flag the campaign check reads).
+
 ## Not run
 
-- A signed-in Gojiberry session, and a diff of its live tools against `tests/allowed_surface.json`.
+- Creating a paused campaign on a workspace with a connected seat.
 - The other eleven behavioral cases in `docs/evaluations.md`.
 - Cursor's "From GitHub Repository" import.
 - ClawHub, and any public skills.sh listing.

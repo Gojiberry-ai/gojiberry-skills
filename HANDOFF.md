@@ -22,7 +22,7 @@ Every product fact the skills state was checked against the source of the Gojibe
 ## Still open
 
 1. **IP.** `LICENSE` says `Copyright (c) 2026 SUPERFRUITS SAS`. Confirm SUPERFRUITS SAS owns this copyright. MIT stays unless legal says otherwise.
-2. **Live tool list.** `tests/allowed_surface.json` matches the MCP server's code on 14 December 2026. A signed-in diff against a live account was not run.
+2. **Live tool list.** Settled on 14 December 2026 with a test account: all 61 allowlisted tools are live (90 in total). Creating a paused campaign was not exercised, because the test account had no connected seat. Rerun that once a seat is connected (`docs/validation-results.md`).
 3. **Triggering.** Skill folders are discovered by the skills CLI. They were not loaded inside Claude, Claude Code, Cursor, Codex, or OpenClaw. Run `docs/evaluations.md` cases 1, 3, 7, and 9 in one client.
 4. **Cursor import.** `.cursor-plugin/marketplace.json` uses `source: "."`. Not click-tested.
 5. **OpenClaw MCP.** Gojiberry's client pages cover Claude, Claude Code, Cursor, and Codex, not OpenClaw. Do not document a command until one exists.
