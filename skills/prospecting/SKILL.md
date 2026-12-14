@@ -52,9 +52,9 @@ When they did not name the search, define who to look for and then return people
 1. Restate the offer in one sentence a buyer would recognize. Take it from their site or notes when they did not type it.
 2. Name the causal condition: the fact that must be true for the product to work. "Closes the books across more than one entity" is causal. "B2B SaaS" is only a label.
 3. Name the buyer who owns that problem, and the person who can block the purchase. Titles, not a department.
-4. Write disqualifiers first: existing customers, competitors, agencies, companies too small to have the pain, countries they cannot serve, and do-not-contact records.
+4. Write disqualifiers first: existing customers, competitors, agencies, companies too small to have the pain, companies whose evidence shows the problem already solved (a tool that does the job is named), countries they cannot serve, and do-not-contact records.
 5. Pick one motion and run it. Named accounts when the market is small. Title search inside firmographic filters when the condition is common. Signal-led when timing matters: continue in `buying-signals` and still return people. Customer-adjacent when wins exist: continue in `lookalike-companies`.
-6. Keep a company only when you can point at evidence for the causal condition. A title match with no company evidence is not a prospect.
+6. Keep a company only when you can point at evidence for the causal condition. A title match with no company evidence is not a prospect. Evidence that contradicts the condition moves the company to Left off, with the reason. Do not keep it in the table with a caveat to reach the count.
 
 Prefer the problem owner over a senior title who does not own it. One evidenced account beats five title matches. Default to 10 accounts, one buyer each, unless they named a number. Stop when the next row would relax a disqualifier, and say so. Do not pad.
 
