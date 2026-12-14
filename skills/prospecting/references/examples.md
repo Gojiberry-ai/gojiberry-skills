@@ -54,4 +54,10 @@ Reveal 50 leads: 0.5 credit each. Email enrichment: 1 credit when found, free on
 Waiting for explicit approval before reveal or enrichment.
 ```
 
-Use their count. Say how many sourced rows you actually have. Map "more than 50 employees" to documented company-size brackets, name them, and say if those examples leave a gap. For Shopify, use `technologiesUsed` only with a slug the directory accepts. Never invent a LinkedIn URL or a work email to fill the quota.
+Use their count. Say how many sourced rows you actually have. Never invent a LinkedIn URL or a work email to fill the quota.
+
+How each prompt maps onto a connected Gojiberry directory:
+
+- HR tech VPs of Sales: `search_leads` with `jobTitle: "VP of Sales"`, `location: "United States"`, and the closest industry from `get_directory_industries`. There is no HR tech value: `Human Resources` is nearest and also covers HR services, PEOs, and staffing. Industry only ranks rows, so drop the ones that are not HR software. Quote 50 × 0.5 = 25 credits to reveal, plus up to 50 credits for emails found.
+- London SaaS CEOs, more than 50 employees: either `search_leads` with `jobTitle: "CEO"`, `location: "London"`, `companySize: "51+"`, then check each company is SaaS, or start from `search_companies` with `isSaas: true`, `headquarters: "London"`, and `companySize` set to `51-200`, `201-500`, `501-1000`, `1001-5000`, `5001-10000`, `10001+`. Say which one you ran.
+- Shopify brands' Heads of Marketing: `search_companies` with `technologiesUsed: "shopify"`, reveal the companies, then `search_leads` with their `companyUrl` and `jobTitle: "Head of Marketing"`. Quote about 1 credit per finished row: 0.5 for the company and 0.5 for the person. A Shopify match means Shopify appeared in a job post or on the site.

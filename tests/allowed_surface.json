@@ -1,6 +1,7 @@
 {
-  "reviewed": "2026-12-12",
-  "source": "https://dev.gojiberry.ai/mcp/tools.md",
+  "reviewed": "2026-12-14",
+  "source": "https://dev.gojiberry.ai/mcp/tools.md, checked against the MCP server's registered tools and the platform's external API controllers",
+  "company_sizes": ["2-10", "11-50", "51-200", "201-500", "501-1000", "1001-5000", "5001-10000", "10001+"],
   "mcp_tools": [
     "list_contacts",
     "get_contact",

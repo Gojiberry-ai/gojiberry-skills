@@ -5,7 +5,7 @@ license: MIT
 compatibility: Works without a Gojiberry account. Optional Gojiberry MCP at https://mcp.gojiberry.ai/mcp.
 metadata:
   author: Gojiberry
-  version: "1.1.0"
+  version: "1.2.0"
 ---
 
 # Buying signals
@@ -85,9 +85,11 @@ Connected rules that prevent empty or dangerous agents:
 
 - Create with `create_full_cycle_agent` and `campaign.active: false`. The default is true and starts sending.
 - If you send signals, send 4 to 15 (4 to 14 for a website-visitor agent). Lookalike agents cannot take signals.
-- `EVENT_KEYWORD` and `GROUP_KEYWORD` are accepted and do not run. Do not use them.
+- Do not use `EVENT_KEYWORD` or `GROUP_KEYWORD`: the MCP refuses them, and the raw API saves them but they never run.
+- Never guess a LinkedIn page URL from a name, and check a technology slug with a `search_companies` call before using it. A wrong value is accepted and finds nobody.
 - `launch_source_signal` costs 10 credits even when nobody is found. Name the count and wait.
-- Profile-visit and follower signals need `needsUserToken: true` and a real `linkedinSeatId` from `list_linkedin_seats`.
+- A website-visitor agent needs their tracking script, uses about 4 credits per company identified, and needs a `maxCreditUsage` cap.
+- Profile-visit and follower signals need a real `linkedinSeatId` from `list_linkedin_seats`.
 
 ## Approval
 

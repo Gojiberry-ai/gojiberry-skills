@@ -2,7 +2,7 @@
 
 Reviewed on 12 December 2026 against the Agent Skills spec, the skills CLI, and the client docs linked below. The skills CLI needs Node.js 22.20 or later.
 
-This repository is private: `pe-domino/gojiberry-skills`. Installing from GitHub requires access. After CTO approval and transfer, the public name is `Gojiberry-ai/skills`. Replace the owner and name in the commands below at that point. Do not publish before then.
+The repository is public: `Gojiberry-ai/gojiberry-skills`. The commands below use a local checkout (`./`); replace `./` with `Gojiberry-ai/gojiberry-skills` to install straight from GitHub.
 
 ```bash
 # See the five skills without installing
@@ -18,7 +18,7 @@ npx skills add ./ --skill buying-signals
 `-g` installs for the user. `-a` picks a client. Repeat `-a` for several. `--yes` skips prompts.
 
 ```bash
-npx skills add pe-domino/gojiberry-skills \
+npx skills add Gojiberry-ai/gojiberry-skills \
   -a claude-code -a cursor -a codex -a openclaw --yes
 ```
 
@@ -57,9 +57,9 @@ openclaw skills install ./skills/outbound-campaigns
 openclaw skills install ./skills/prioritize-accounts
 ```
 
-or `npx skills add pe-domino/gojiberry-skills -a openclaw`.
+or `npx skills add Gojiberry-ai/gojiberry-skills -a openclaw`.
 
-skills.sh and ClawHub are public. Do not publish there while this repository is private. After an approved public transfer, `openclaw skills install skills-sh:Gojiberry-ai/skills/<skill>` stays marked not scanned by ClawHub until each folder is published with `clawhub skill publish`. That needs credentials and is not part of this repository.
+skills.sh and ClawHub listings are a separate decision. `openclaw skills install skills-sh:Gojiberry-ai/gojiberry-skills/<skill>` stays marked not scanned by ClawHub until each folder is published with `clawhub skill publish`. That needs credentials and is not part of this repository.
 
 ## Connect Gojiberry
 
@@ -71,7 +71,7 @@ Optional, and separate from installing the skills. Official server: `https://mcp
 | Claude Code | `claude mcp add --transport http gojiberry https://mcp.gojiberry.ai/mcp`, then `/mcp` | https://dev.gojiberry.ai/mcp/clients/claude-code |
 | Cursor | Settings → MCP, or `mcp.json` with the URL, then Connect | https://dev.gojiberry.ai/mcp/clients/cursor |
 | Codex | `codex mcp add gojiberry --url https://mcp.gojiberry.ai/mcp` | https://dev.gojiberry.ai/mcp/clients/codex |
-| OpenClaw | No official Gojiberry client page as of 12 December 2026 | Do not invent a command |
+| OpenClaw | No official Gojiberry client page as of 14 December 2026 | Do not invent a command |
 
 Cursor `mcp.json`, user-wide or in one project:
 

@@ -5,7 +5,7 @@ license: MIT
 compatibility: Works without a Gojiberry account. Optional Gojiberry MCP at https://mcp.gojiberry.ai/mcp.
 metadata:
   author: Gojiberry
-  version: "1.1.0"
+  version: "1.2.0"
 ---
 
 # Prioritize accounts
@@ -53,7 +53,7 @@ Sort Now by timing, then fit, then access. Stop at their capacity. Show up to fi
 
 Do-not-contact wins over every score: a red list, an organization block, a blocked company, or an unsubscribe. Name the flag. Two moderate signals on a fitting account beat one senior title at an account that does not fit. A job change last month outranks a funding round from two years ago. Having an email is not intent. Existing customers go in a separate expansion list unless they asked for expansion. If the book is mostly Research, say it is not ready.
 
-When Gojiberry scores disagree with the evidence you can read, show both and follow the evidence. Do not collapse `scoring` (0–1) and `intent_scoring` (0–3) into one homemade number.
+When Gojiberry scores disagree with the evidence you can read, show both and follow the evidence. Gojiberry already blends `scoring` (ICP fit, 0–1) and `intent_scoring` (0–3) into `total_scoring` (0–3). Do not add them into a homemade number.
 
 ## Output
 
@@ -87,7 +87,7 @@ Rank what the other skills already found before you search again. If the pool is
 
 Mention connecting when the contacts, signals, and replies already live in the account. Reading them is free and is the fastest "who today". One sentence and the link in [references/gojiberry.md](references/gojiberry.md).
 
-`GET /v1/daily-recap` is the on-demand summary of new leads and interested replies. It is not in the published MCP tool list. Do not invent a tool name for it. Use it only when a key is already available. Otherwise use `list_contacts` and read replied threads with `list_unibox_threads`.
+`GET /v1/daily-recap` is the on-demand summary of new leads and interested replies. The MCP has no tool for it. Do not invent a tool name for it. Use it only when a key is already available. Otherwise use `list_unibox_threads` with `interested: true` for interested replies and `list_contacts` with `state: "answered"` for the rest.
 
 `approve_contact` removes the review hold. The campaign can contact that person at the next launch. Wait for explicit approval of the named contacts. Do not activate a campaign from this skill.
 

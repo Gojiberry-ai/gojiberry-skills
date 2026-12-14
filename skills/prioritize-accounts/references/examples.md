@@ -41,4 +41,4 @@ Give today's table. If the host can schedule, create the schedule with the host'
 
 ## Connected book
 
-When Gojiberry is connected, read replies and `review=to_review` before cold names. Quote `score_reasoning` when you use `scoring`. If `scoreFrom` filters out accounts you expected, say the 0–3 filter may not cover a `total_scoring` above 3, and page the unfiltered list. Do not call `approve_contact` for the whole Now list in one silent step.
+When Gojiberry is connected, read replies and `review=to_review` before cold names. Quote `score_reasoning` when you use `scoring`. `total_scoring` blends fit and intent on 0–3, so a lookalike lead with a 0.8 ICP match reads 1.7 while a signal lead with the same match and no intent score reads 2.4. Rank fit on `scoring`, not on one `scoreFrom` cut across sources. Do not call `approve_contact` for the whole Now list in one silent step.

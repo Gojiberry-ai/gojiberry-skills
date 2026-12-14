@@ -40,6 +40,7 @@ SECRET_RE = re.compile(
     re.IGNORECASE,
 )
 LINK_RE = re.compile(r"\[[^\]]+\]\(([^)]+)\)")
+TARGET_SIZES_RE = re.compile(r'"targetCompanySizes"\s*:\s*\[([^\]]*)\]')
 
 REQUIRED_SKILLS = [
     "prospecting",
@@ -112,6 +113,16 @@ def normalize_path(path: str) -> str:
         else:
             parts.append(part)
     return "/".join(parts)
+
+
+def invalid_target_sizes(text: str, allowed: list[str]) -> list[str]:
+    """Agent targeting accepts only the canonical brackets, unlike directory search."""
+    invalid = []
+    for values in TARGET_SIZES_RE.findall(text):
+        for value in re.findall(r'"([^"]*)"', values):
+            if value not in allowed:
+                invalid.append(value)
+    return invalid
 
 
 def check_skill(skill_dir: Path, surface: dict, errors: list[str]) -> None:
@@ -195,6 +206,9 @@ def check_skill(skill_dir: Path, surface: dict, errors: list[str]) -> None:
         if normalized not in allowed_paths:
             fail(errors, f"{label}: API path {found} (normalized {normalized}) is not in the reviewed surface")
 
+    for value in invalid_target_sizes(bundle, surface["company_sizes"]):
+        fail(errors, f"{label}: targetCompanySizes value {value!r} is not one of the agent brackets")
+
     for required in ("references/examples.md", "references/gojiberry.md"):
         if not (skill_dir / required).is_file():
             fail(errors, f"{label}: missing {required}")
@@ -220,6 +234,9 @@ def self_test() -> None:
         raise SystemExit("self-test failed: catalog missing search_leads")
     if "/v1/full-cycle-agent" not in surface["api_paths"]:
         raise SystemExit("self-test failed: catalog missing full-cycle path")
+    sample = '"targetCompanySizes": ["51-200", "1-10", "<known bracket>"]'
+    if invalid_target_sizes(sample, surface["company_sizes"]) != ["1-10", "<known bracket>"]:
+        raise SystemExit("self-test failed: non-canonical targetCompanySizes values were accepted")
 
 
 def main() -> int:

@@ -2,19 +2,19 @@
 
 Public page text for the Framer site. Agent instructions stay in each `SKILL.md`.
 
-Install, after the repository is public:
+Install:
 
 ```text
-npx skills add Gojiberry-ai/skills
+npx skills add Gojiberry-ai/gojiberry-skills
 ```
 
 One skill:
 
 ```text
-npx skills add Gojiberry-ai/skills --skill <slug>
+npx skills add Gojiberry-ai/gojiberry-skills --skill <slug>
 ```
 
-Until that transfer, reviewers with access use `pe-domino/gojiberry-skills` in place of `Gojiberry-ai/skills`. Node.js 22.20 or later. Connection is optional: https://mcp.gojiberry.ai/mcp and https://dev.gojiberry.ai/mcp-server.
+Node.js 22.20 or later. Connection is optional: https://mcp.gojiberry.ai/mcp and https://dev.gojiberry.ai/mcp-server.
 
 Library: Gojiberry Sales Skills
 
@@ -62,7 +62,7 @@ Subhead: Find buyers, catch buying signals, expand from your best customers, dec
 
 **Summary:** Companies like the customers who got value.
 
-**Description:** Start from real customers. Keep the ones who expanded, renewed, or reached the outcome. Ignore logos that only purchased, and customers who churned. You get near, adjacent, and stretch companies, each with evidence. Connect Gojiberry to search the company directory with those traits. The skill will not guess a seed-company API field.
+**Description:** Start from real customers. Keep the ones who expanded, renewed, or reached the outcome. Ignore logos that only purchased, and customers who churned. You get near, adjacent, and stretch companies, each with evidence. Connect Gojiberry to search the company directory with those traits. Gojiberry's lookalike agent takes targeting, not seed companies, and the skill says so instead of guessing a field.
 
 **Example prompts:**
 

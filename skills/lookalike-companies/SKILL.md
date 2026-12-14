@@ -5,7 +5,7 @@ license: MIT
 compatibility: Works without a Gojiberry account. Optional Gojiberry MCP at https://mcp.gojiberry.ai/mcp.
 metadata:
   author: Gojiberry
-  version: "1.1.0"
+  version: "1.2.0"
 ---
 
 # Lookalike companies
@@ -71,9 +71,9 @@ When they want buyers, pass Near accounts to `prospecting` instead of guessing n
 
 The tiers stand on the customer's list and public pages. Mention connecting when the pattern is agreed and a directory search would find more companies than hand-browsing. Search is free and masked. One sentence and the link in [references/gojiberry.md](references/gojiberry.md).
 
-`create_full_cycle_agent` accepts `agent.agentType: "lookalike"` and rejects `variables` on that type. The published schema has no seed-company field. Do not send `seedCompanies`, `lookalikeOf`, `similarTo`, or any guessed property. Search `search_companies` with the agreed filters. Tell them a lookalike agent still needs its seeds wherever the product accepts them. That input was not in the public API on 2026-12-12.
+A Gojiberry lookalike agent does not take seed companies, in the app or in the API. It finds people like an ideal lead, described by its targeting: titles, industries, locations, and company sizes. The app fills those from a sample LinkedIn profile. Do not send `seedCompanies`, `lookalikeOf`, `similarTo`, or any guessed property. To keep a lookalike search running, turn the agreed pattern into those targeting fields and create the agent paused through `outbound-campaigns`. For companies, search `search_companies` with the agreed filters.
 
-Reveal is 0.5 credit per company and needs explicit approval. Do not create an active campaign here.
+The masked company preview has no name. Seeing which companies matched takes a reveal: 0.5 credit per company, after explicit approval. Do not create an active campaign here.
 
 ## Approval
 
