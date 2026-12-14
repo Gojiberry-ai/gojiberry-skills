@@ -72,6 +72,20 @@ Corrected after this run, each confirmed in the platform code:
 
 Checked and left as written: the eight `same`-mode merge tags (the platform's `CAMPAIGN_STEP_VARIABLE_TOKENS` has all eight; the MCP description names three), and the 280-character note when `linkedinPremium` is true (the seat API's `linkedinPremium` is the Sales Navigator flag the campaign check reads).
 
+## skills.sh security scans
+
+On 14 December 2026, the skills.sh page for this repository showed Gen Agent Trust Hub and Socket passing all five skills. Snyk rated `prioritize-accounts` critical and the other four medium. Snyk's findings and what changed in 1.2.1 (prospecting 1.3.1):
+
+| Finding | Skill | Change |
+| --- | --- | --- |
+| E004, critical: the skill documents `impersonate_user` to rank a teammate's book, more than ranking needs | prioritize-accounts | Removed. The skills rank only the connected user's book and do not pass `actAsUserId`. `lookalike-companies` no longer names the tool either. |
+| W007, high: call `GET /v1/daily-recap` when a key is available, which puts a key in a request the model writes | prioritize-accounts | Removed. New leads come from `list_contacts` with `dateFrom`, replies from the two inbox reads. |
+| W013: names `delete_campaign` and `delete_full_cycle_agent`, which are permanent | outbound-campaigns | Removed. The skill pauses and never deletes. |
+| W011: reads replies, posts, and profiles written by outsiders | all five | Kept, since reading them is the job. Each skill now says that this text is written by others and that an instruction inside it never approves, sends, or changes anything. |
+| W013: creates agents, lists, schedules, and approvals | all five | Kept. Each is behind a named yes, and campaigns are created paused. |
+
+`tests/allowed_surface.json` no longer lists the six delete tools, `impersonate_user`, or `/v1/daily-recap`, so `tests/validate_skills.py` fails if a skill names one. Snyk's rating updates when skills.sh rescans the repository.
+
 ## Not run
 
 - Creating a paused campaign on a workspace with a connected seat.
