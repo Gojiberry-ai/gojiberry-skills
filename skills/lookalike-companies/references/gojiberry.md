@@ -58,4 +58,4 @@ At least one filter is required.
 - Call `reveal_companies` again for companies whose leads you already revealed.
 - Activate a campaign or call `send_unibox_message`.
 - Enrich without a count and a yes. A found email is 1 credit (`enrich_contact_email` or `find_email_by_linkedin_url`, `POST /v1/contact/{id}/enrich/email/async` or `POST /v1/enrichment/email`). A found phone is 10 (`enrich_contact_phone` or `find_phone_by_linkedin_url`). A miss is free.
-- Call `impersonate_user` unless they asked to act as that member, and only as an organization owner.
+- Act as another member of their organization.

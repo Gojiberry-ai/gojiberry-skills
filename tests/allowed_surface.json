@@ -9,7 +9,6 @@
     "create_contact",
     "approve_contact",
     "update_contact",
-    "delete_contact",
     "reject_contact",
     "unreject_contact",
     "add_contact_signal",
@@ -19,7 +18,6 @@
     "find_phone_by_linkedin_url",
     "get_intent_type_counts",
     "list_excluded_contacts",
-    "delete_excluded_contact",
     "list_lists",
     "get_list",
     "create_list",
@@ -29,13 +27,11 @@
     "get_agent",
     "create_full_cycle_agent",
     "update_full_cycle_agent",
-    "delete_full_cycle_agent",
     "launch_source_signal",
     "list_linkedin_seats",
     "list_ai_templates",
     "create_source",
     "update_source",
-    "delete_source",
     "get_agent_logs",
     "list_campaigns",
     "get_campaign",
@@ -43,7 +39,6 @@
     "update_campaign",
     "activate_campaign",
     "pause_campaign",
-    "delete_campaign",
     "get_campaign_logs",
     "get_campaign_queue",
     "get_campaign_email_queue",
@@ -62,8 +57,7 @@
     "get_organization",
     "list_organization_members",
     "get_current_user",
-    "get_user_permissions",
-    "impersonate_user"
+    "get_user_permissions"
   ],
   "api_paths": [
     "/v1/full-cycle-agent",
@@ -78,7 +72,6 @@
     "/v1/contact/{id}/enrich/phone/async",
     "/v1/company/find-by-contact",
     "/v1/contact/intent-type-counts",
-    "/v1/daily-recap",
     "/v1/directory/leads/search",
     "/v1/directory/leads/reveal",
     "/v1/directory/companies/search",
@@ -104,5 +97,6 @@
     "/v1/enrichment/email",
     "/v1/enrichment/phone",
     "/v1/campaign"
-  ]
+  ],
+  "excluded_on_purpose": "Delete tools, impersonate_user, actAsUserId, and calling the API with a key from the skill are left out: the skills never need them, so the validator rejects any mention."
 }

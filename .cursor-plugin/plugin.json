@@ -2,7 +2,7 @@
   "name": "gojiberry",
   "displayName": "Gojiberry Sales Skills",
   "description": "Gojiberry Sales Skills. Open-source sales skills for AI agents that find buyers, read buying signals, expand from the best customers, rank who to contact today, and draft paused outreach.",
-  "version": "1.3.0",
+  "version": "1.3.1",
   "author": {
     "name": "Gojiberry"
   },
