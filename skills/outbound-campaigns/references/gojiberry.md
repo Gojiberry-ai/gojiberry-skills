@@ -35,11 +35,12 @@ Server: `https://mcp.gojiberry.ai/mcp`. Docs: https://dev.gojiberry.ai/mcp-serve
 - `active` defaults to true. Always send false.
 - `excludeFirstDegreeFromCampaigns` defaults to true when there is a connection request. Without one, first-degree connections are the only people a LinkedIn message can reach, and setting the flag is a 400.
 
-Targeting, when the agent should find leads: `targetJobTitles`, `targetIndustries`, `targetCompanySizes`, `targetLocations`, `targetCompanyTypes`. Use `agent: false` when they are bringing their own list and do not want sourcing.
+Targeting, when the agent should find leads: `targetJobTitles`, `targetIndustries`, `targetCompanySizes`, `targetLocations`, `targetCompanyTypes`. Create requires all five arrays: send `[]` for one that should not narrow the search, rather than guess. Use `agent: false` when they are bringing their own list and do not want sourcing.
 
 - `targetCompanySizes` accepts only `2-10`, `11-50`, `51-200`, `201-500`, `501-1000`, `1001-5000`, `5001-10000`, `10001+`. `1-10`, `51+`, and labels such as "51-200 employees" are refused.
-- `targetCompanyTypes` accepts only `Private Company`, `Public Company`, `Startup`, `Non-profit`, `Government`, `Educational Institution`, `Other` (or `All company types`, which is the same as leaving it out).
+- `targetCompanyTypes` accepts only `Private Company`, `Public Company`, `Startup`, `Non-profit`, `Government`, `Educational Institution`, `Other` (or `All company types`, which is the same as `[]`).
 - Without `variables`, the agent tops the list up once after creation (about 20 people) and then stops sourcing. For a list that keeps filling, send 4 to 15 signals from `buying-signals`. Event signals such as `RECENTLY_CHANGED_JOB` take the value `true` and use the targeting.
+- `campaign.active: false` pauses outreach, not sourcing. The agent still adds leads, through the same path as any new contact, so the workspace's automatic enrichment applies when it is on in Gojiberry settings (1 credit per email found, 10 per phone found). The tools can't read that setting. `agent.paused: true` creates the agent without sourcing until they approve it; `update_full_cycle_agent` with `agent.paused: false` starts it.
 - Creation needs free campaign capacity only to start active. If the account has hit its agent limit, the source agent is created paused. If the call fails, check `list_campaigns` before retrying, so you do not create a duplicate.
 
 ## After creation, still paused

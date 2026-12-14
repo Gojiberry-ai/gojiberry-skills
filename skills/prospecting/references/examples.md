@@ -58,6 +58,6 @@ Use their count. Say how many sourced rows you actually have. Never invent a Lin
 
 How each prompt maps onto a connected Gojiberry directory:
 
-- HR tech VPs of Sales: `search_leads` with `jobTitle: "VP of Sales"`, `location: "United States"`, and an HR tech industry from `get_directory_industries`. Industry only ranks rows, so drop the ones that are not HR tech. Quote 50 × 0.5 = 25 credits to reveal, plus up to 50 credits for emails found.
+- HR tech VPs of Sales: `search_leads` with `jobTitle: "VP of Sales"`, `location: "United States"`, and the closest industry from `get_directory_industries`. There is no HR tech value: `Human Resources` is nearest and also covers HR services, PEOs, and staffing. Industry only ranks rows, so drop the ones that are not HR software. Quote 50 × 0.5 = 25 credits to reveal, plus up to 50 credits for emails found.
 - London SaaS CEOs, more than 50 employees: either `search_leads` with `jobTitle: "CEO"`, `location: "London"`, `companySize: "51+"`, then check each company is SaaS, or start from `search_companies` with `isSaas: true`, `headquarters: "London"`, and `companySize` set to `51-200`, `201-500`, `501-1000`, `1001-5000`, `5001-10000`, `10001+`. Say which one you ran.
 - Shopify brands' Heads of Marketing: `search_companies` with `technologiesUsed: "shopify"`, reveal the companies, then `search_leads` with their `companyUrl` and `jobTitle: "Head of Marketing"`. Quote about 1 credit per finished row: 0.5 for the company and 0.5 for the person. A Shopify match means Shopify appeared in a job post or on the site.

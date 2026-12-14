@@ -42,7 +42,7 @@ Gojiberry stores company size as one of eight headcount brackets:
 - `list_contacts`, `get_contact`, and `get_contact_company` avoid people the account already has.
 - `get_organization` when they have not described the seller.
 
-Lead filters: `jobTitle`, `location`, `industry`, `companySize`, `name`, `company`, `companyUrl`, `companyIdentifier`, `companyLastFundingRoundSince`, `isCompanyHiring` (at least one open job post), `hasRecentFundingRound` (last 6 months), `hasRecentlyChangedJob` (last 3 months), `hasRecentActivity` (LinkedIn activity in the last 90 days), `limit` (1–100, default 10), `page`. `total` is capped at 10,000.
+Lead filters: `jobTitle`, `location`, `industry`, `companySize`, `name`, `company`, `companyUrl`, `companyIdentifier`, `companyLastFundingRoundSince`, `isCompanyHiring` (at least one open job post), `hasRecentFundingRound` (last 6 months), `hasRecentlyChangedJob` (last 3 months), `hasRecentActivity` (LinkedIn activity in the last 90 days), `limit` (1–100, default 10), `page`. `total` is the exact number of matching leads; paging stops at 10,000 results.
 
 Company filters on the MCP: `companySize`, `industry`, `headquarters`, `isHiring`, `isB2b`, `isSaas`, `technologiesUsed`, `limit` (1–100, default 20), `page`. The API (`POST /v1/directory/companies/search`) also takes `employeeCountries` and `minEmployeesInCountry` (where employees are, not the headquarters). Its `employeeLocations` city filter matched no company as of 2026-11-27, because that data was still loading; prefer `employeeCountries`.
 
@@ -80,7 +80,7 @@ A new contact also gets the workspace's automatic email and phone enrichment whe
 
 `create_full_cycle_agent` creates the list, the source, and the campaign. `campaign.active` defaults to true and starts sending. Pass false. Sending approval belongs to `outbound-campaigns`.
 
-Targeting fields take exact values: `targetCompanySizes` from the eight brackets above, and `targetCompanyTypes` from `Private Company`, `Public Company`, `Startup`, `Non-profit`, `Government`, `Educational Institution`, `Other`. Leave both out rather than guess.
+Targeting fields take exact values: `targetCompanySizes` from the eight brackets above, and `targetCompanyTypes` from `Private Company`, `Public Company`, `Startup`, `Non-profit`, `Government`, `Educational Institution`, `Other`. Create requires all five targeting arrays: send `[]` rather than guess.
 
 `create_source` and `create_campaign` are deprecated for a new agent. A source without a campaign contacts nobody. Do not call them unless they accept that path and a paused campaign is part of the same plan.
 

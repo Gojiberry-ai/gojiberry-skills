@@ -38,7 +38,7 @@ The flags say an event happened in the window, not its exact date. Write the win
 
 ## Create the watcher paused
 
-`create_full_cycle_agent` is the tool. Map it to `POST /v1/full-cycle-agent`. Pass `campaign.active: false`. The MCP checks each signal value and rejects the whole call with one line per bad value; fix the format in [signals.md](signals.md) and send again. The raw API saves bad values without a word, so use the formats exactly there. Do not invent a type.
+`create_full_cycle_agent` is the tool. Map it to `POST /v1/full-cycle-agent`. Pass `campaign.active: false`. That pauses outreach, not monitoring: leads the agent adds get the workspace's automatic email and phone enrichment when it is on in Gojiberry settings, so say it may apply. Send all five targeting arrays, `[]` for one that should not narrow the search. The MCP checks each signal value and rejects the whole call with one line per bad value; fix the format in [signals.md](signals.md) and send again. The raw API saves bad values without a word, so use the formats exactly there. Do not invent a type.
 
 `update_full_cycle_agent` changes only the fields you send, but `variables` replaces the whole list: send every signal to keep. `create_source` is deprecated for a new agent. Autopilot sources still need 4 to 15 variables when you use that deprecated path.
 
