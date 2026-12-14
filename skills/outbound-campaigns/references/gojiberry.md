@@ -53,7 +53,7 @@ Setting `isManual` to false releases waiting leads into sending. That needs its 
 
 On update, steps must keep the same length and type order. A delay in hours is only `delayAfterLastStep: 1` and `delayUnit: "hours"` on the first LinkedIn message step. Do not use hours on create.
 
-`activate_campaign` starts real outreach and needs free capacity: 2 campaigns plus one per assigned Full-cycle Agent add-on. If capacity would fail, stay paused. `pause_campaign` stops new steps. `delete_campaign` and `delete_full_cycle_agent` are permanent. Do not delete to pause.
+`activate_campaign` starts real outreach and needs free capacity: 2 campaigns plus one per assigned Full-cycle Agent add-on. If capacity would fail, stay paused. `pause_campaign` stops new steps. This skill never deletes a campaign, an agent, or a list: to stop one, pause it.
 
 `get_campaign_queue` is the LinkedIn or multichannel schedule. `get_campaign_email_queue` is email-only. `get_campaign_logs` is the history. All three are reads.
 
