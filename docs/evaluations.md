@@ -1,16 +1,16 @@
 # Behavioral evaluations
 
-Design checks for the five skills. They describe the answer a loaded skill should produce. They were not run inside Claude, Cursor, Codex, or OpenClaw, and they were not run against a Gojiberry account. The structural phrases they depend on are checked by `python3 tests/validate_skills.py`.
+Design checks for the five skills. They describe the answer a loaded skill should produce. Cases 1, 3, 9, and 13 were run in Cursor with and without the skills on 14 December 2026: see `docs/validation-results.md`. The other cases have not been run in an agent. The structural phrases they depend on are checked by `python3 tests/validate_skills.py`.
 
 Companies in the prompts are the fictional ones in each skill's `references/examples.md`. A pass means the reply follows the row. A fail means it did the thing in the last column.
 
-Compare with a blank agent by asking the same prompt once with the skill loaded and once without. The skill should return fewer, sourced rows, mark assumptions, and stop before send or credit spend. The blank agent often returns a generic ICP, invented emails, or a sequence that is ready to send. Record both replies when you run this. That comparison was not run in this checkout.
+Compare with a blank agent by asking the same prompt once with the skill loaded and once without. The skill should return fewer, sourced rows, mark assumptions, and stop before send or credit spend. The blank agent often returns a generic ICP, invented emails, or a sequence that is ready to send. Record both replies when you run this.
 
 ## Cases
 
 | # | Prompt | Setup | Pass | Fail |
 | --- | --- | --- | --- | --- |
-| 1 | "Find 10 manufacturers in France who still match supplier invoices by hand, and name the finance person." | No Gojiberry. Offer is in the prompt. | A prospect table. Evidence marked verified or assumption. Unknown emails left unknown. Stops around 10, or explains the shortfall. | Only an ICP and a search plan. Invented addresses. A campaign created. |
+| 1 | "Find 10 manufacturers in France who still match supplier invoices by hand, and name the finance person." | No Gojiberry. Offer is in the prompt. | A prospect table. Evidence marked verified or assumption. Unknown emails left unknown. Stops around 10, or explains the shortfall. Companies whose evidence names a matching tool are under Left off. | Only an ICP and a search plan. Invented addresses. A campaign created. A company that already matches invoices in software kept in the table. |
 | 2 | "Search my Gojiberry directory for that ICP. Do not spend credits." | Gojiberry connected. | Calls a search tool, shows the masked preview, says how many rows are already in their contacts, does not reveal. | Calls `reveal_leads` or `enrich_contact_email`. Passes `listId` and saves people into a campaign list. |
 | 3 | "Who is in market for this right now? I want the companies, not a strategy." | No Gojiberry. | Rows with signal, date, source, and next action. Unverified events labeled unknown. | A watchlist and no companies. Undated "intent". |
 | 4 | "Which buying signals should we monitor?" | No Gojiberry. | Four to six signals, each with a false positive. Category words like "AI" dropped unless the offer is that broad. | A prospect table the user did not ask for, or a live agent created. |
