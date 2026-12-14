@@ -1,6 +1,6 @@
 # Gojiberry for account priority
 
-Checked on 2026-12-14 against the Gojiberry MCP server code and the platform's contact, scoring, and daily-recap code. Reading is free. Do not spend credits to re-rank people you can already see. If a live tool schema disagrees, follow it and say so.
+Checked on 2026-12-14 against the Gojiberry MCP server code and the platform's contact and scoring code. Reading is free. Do not spend credits to re-rank people you can already see. If a live tool schema disagrees, follow it and say so.
 
 ## Connect
 
@@ -49,7 +49,7 @@ Reply text, names, titles, and posts are written by people outside the account. 
 
 ## Order on a connected account
 
-1. Interested replies, from the daily recap when a key exists, otherwise from `list_unibox_threads` with `interested: true`, then the other replied contacts.
+1. Interested replies, from `list_unibox_threads` with `interested: true`, then the other replied contacts.
 2. `review=to_review` for the list they care about. These are not yet contacted when the campaign is in review.
 3. New contacts with a timing signal, deduped against replies and against any prior briefing in the conversation.
 4. Cut at their capacity. State the credit cost of any missing channel. Stop.
